@@ -1536,7 +1536,9 @@ public final class SettingsView extends FrameLayout {
             btns.addView(button(c, "Uninstall", v -> waOpen(c, android.content.Intent.ACTION_DELETE, "package:com.whatsapp")),
                     Ui.lp(-2, tp(60)));
         } else {
-            btns.addView(button(c, "Get WhatsApp", v -> waOpen(c, android.content.Intent.ACTION_VIEW, "https://www.whatsapp.com/android/")),
+            btns.addView(button(c, "Get WhatsApp", v -> com.mg4.launcher.svc.WaInstall.download(c,
+                    msg -> new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                            () -> android.widget.Toast.makeText(c, msg, android.widget.Toast.LENGTH_SHORT).show()))),
                     Ui.lp(-2, tp(60)));
         }
         btns.addView(button(c, "Notification access", v -> waNotifAccess(c)),

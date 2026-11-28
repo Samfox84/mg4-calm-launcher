@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.141
+- **WhatsApp: scaricamento diretto**: "Get WhatsApp" ora scarica l'APK ufficiale con DownloadManager (risolve ogni volta il link corrente dal sito, così non scade) e avvia l'installazione, invece di aprire solo il browser.
+
 #### 1.0.7-calm.140
 - **WhatsApp: rispondi con Siri**: sul banner del messaggio ora c'è "Reply with Siri" che avvia Siri via Bluetooth hands-free, così Siri usa il microfono dell'AUTO (collega il telefono all'auto in Bluetooth). Tocca il testo per farlo leggere ad alta voce, come prima.
 
@@ -421,6 +424,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.141
+- **WhatsApp: direct download**: "Get WhatsApp" now downloads the official APK with DownloadManager (it resolves the current link from the site each time, so it doesn't expire) and starts the install, instead of just opening the browser.
 
 #### 1.0.7-calm.140
 - **WhatsApp: reply with Siri**: the message banner now has a "Reply with Siri" button that starts Siri over hands-free Bluetooth, so Siri uses the CAR's microphone (pair your phone to the car by Bluetooth). Tap the text to have it read aloud, as before.

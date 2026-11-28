@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.140",
-  "apk": "releases/MG4Launcher-1.0.7-calm.140.apk",
-  "size": 9115338,
-  "notes": "WhatsApp: pulsante \"Reply with Siri\" sul banner del messaggio (avvia Siri via Bluetooth hands-free, microfono dell'auto). Lettura ad alta voce al tocco come prima."
+  "version": "1.0.7-calm.141",
+  "apk": "releases/MG4Launcher-1.0.7-calm.141.apk",
+  "size": 9119434,
+  "notes": "WhatsApp: Get WhatsApp scarica l'APK ufficiale con DownloadManager (link risolto dal sito ogni volta, non scade) e avvia l'installazione. Reply with Siri sul banner come prima."
 }
