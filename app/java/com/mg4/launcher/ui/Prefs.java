@@ -670,4 +670,8 @@ public final class Prefs {
     public void setNewsShownFor(String v) {
         sp.edit().putString("novitaVersione", v).apply();
     }
+
+    // 1.0.7: banner WhatsApp con lettura ad alta voce al tocco
+    public boolean waReadAloud() { return sp.getBoolean("waReadAloud", false); }
+    public void setWaReadAloud(boolean v) { sp.edit().putBoolean("waReadAloud", v).apply(); }
 }

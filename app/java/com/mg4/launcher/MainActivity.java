@@ -55,8 +55,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     private HomeView home;
     private int homeIndex = 0;   // 1.0.5: indice pagina Home (1 con mappa a sfondo, per la pagina "solo mappa" a sinistra)
     private int appsIndex = 1;   // 1.0.5: indice pagina App
-    private android.widget.TextView cleanClock, cleanDate;   // 1.0.5: orologio della pagina "solo mappa"
+    private int settingsIndex = 2;   // 1.0.7: Impostazioni come pagina scorrevole a destra delle App
+    private android.widget.TextView cleanClock, cleanDate, cleanStreet;   // 1.0.5: orologio pagina "solo mappa" (+ nome strada, 1.0.7)
     private com.mg4.launcher.ui.LiveMap bgLiveMap;   // 1.0.5: mappa a sfondo (per mostrarci sopra il brano in corso)
+    private android.view.View waBanner;   // 1.0.7: banner WhatsApp (tocca per ascoltare ad alta voce)
     private AppsView apps;
     private Pager pager;
     private com.mg4.launcher.svc.ConnClient conn;
@@ -144,7 +146,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (home != null && Prefs.DRIVE_AUTO.equals(prefs.driveSide())) {
                 Boolean known = com.mg4.launcher.svc.CarFeatures.knownRhd(this);
                 if (known != null && known != home.isRightHand()) {
-                    boolean wasSettings = settings != null;
+                    boolean wasSettings = onSettingsPage();
                     build();
                     if (wasSettings) openSettings();
                 }
@@ -216,7 +218,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (!Prefs.THEME_AUTO.equals(prefs.themeMode()) || theme == null || theme.day == day) return;
             com.mg4.launcher.svc.Diag.put("tema.ricostruito", (day ? "giorno" : "notte") + " (cambio confermato)");
             IconStyler.clearCache();
-            boolean wasSettings = settings != null;
+            boolean wasSettings = onSettingsPage();
             build();
             if (wasSettings) openSettings();
         });
@@ -261,10 +263,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
                 L.f(R.string.officina_active_msg, com.mg4.launcher.svc.HomeMode.officinaDate(app)),
                 L.s(R.string.btn_keep), L.s(R.string.btn_deactivate), () -> {
                     com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                    if (settings != null) {
-                        closeSettings();
-                        openSettings();
-                    }
+                    if (onSettingsPage()) build();
                 }));
     }
 
@@ -780,6 +779,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onResume() {
         super.onResume();
         inFront = true;
+        // 1.0.7: ricevi i messaggi WhatsApp (se l'accesso alle notifiche è dato) e mostra il banner calmo
+        com.mg4.launcher.svc.WaReader.sink = (sender, text) -> runOnUiThread(() -> showWaBanner(sender, text));
         // Calm Launcher: accende l'hotspot dell'auto (per DiPlay/CarPlay wireless) se è spento; una volta ogni 20s.
         if (!wrongFirmware && prefs != null && prefs.carHotspot()) com.mg4.launcher.svc.CarHotspot.ensureOn(this);
         com.mg4.launcher.svc.RetroReturn.noteLauncherShown("ritorno nello stack (la telecamera era sopra il launcher)");
@@ -824,6 +825,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         boolean bg = prefs.mapBackground() && prefs.liveMap();
         homeIndex = bg ? 1 : 0;
         appsIndex = bg ? 2 : 1;
+        settingsIndex = appsIndex + 1;
         int keepPage = pager != null ? pager.page() : homeIndex;
         bgLiveMap = null;   // ricreata sotto solo in modalità mappa a sfondo
         pager = new Pager(this);
@@ -840,7 +842,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             // calm.120/121: mappa a sfondo = niente scritta via nella webview (si sovrapponeva a clima/app); il nome
             // via va come testo nativo centrato sotto l'auto sulla home.
             bgLiveMap = new com.mg4.launcher.ui.LiveMap(this, mapNight, 0.5f, 0.5f, false, false, true);
-            bgLiveMap.setStreetSink(name -> { if (home != null) home.showHomeStreet(name); });
+            bgLiveMap.setStreetSink(name -> {
+                if (home != null) home.showHomeStreet(name);
+                setCleanStreet(name);
+            });
             bgLiveMap.setKeepScreenOn(true);   // calm.121: niente salvaschermo mentre la mappa è a tutto schermo
             root.addView(bgLiveMap, new FrameLayout.LayoutParams(-1, -1));
             android.view.View scrim = new android.view.View(this);
@@ -853,6 +858,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             FrameLayout cleanPage = new FrameLayout(this);
             cleanClock = null;
             cleanDate = null;
+            cleanStreet = null;
             LinearLayout clockCol = new LinearLayout(this);
             clockCol.setOrientation(LinearLayout.VERTICAL);
             // le voci della pagina "solo mappa" si accendono/spengono dalle Impostazioni (sezione Home)
@@ -884,6 +890,16 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
                 clockCol.addView(cleanDate, com.mg4.launcher.ui.Ui.margins(
                         new LinearLayout.LayoutParams(-2, -2), com.mg4.launcher.ui.Ui.dp(this, 4), 0, 0, 0));
             }
+            // 1.0.7: nome della strada corrente sotto l'ora/data, sulla pagina mappa a tutto schermo
+            cleanStreet = new android.widget.TextView(this);
+            cleanStreet.setTextColor(0xCCFFFFFF);
+            cleanStreet.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 22);
+            cleanStreet.setTypeface(com.mg4.launcher.ui.Ui.MEDIUM);
+            cleanStreet.setMaxLines(1);
+            cleanStreet.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            cleanStreet.setVisibility(View.GONE);
+            clockCol.addView(cleanStreet, com.mg4.launcher.ui.Ui.margins(
+                    new LinearLayout.LayoutParams(com.mg4.launcher.ui.Ui.dp(this, 380), -2), 0, com.mg4.launcher.ui.Ui.dp(this, 6), 0, 0));
             FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-2, -2,
                     android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
             clp.leftMargin = com.mg4.launcher.ui.Ui.dp(this, 72);
@@ -893,11 +909,12 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
         pager.addView(home);
         pager.addView(apps);
+        settings = new SettingsView(this, theme, prefs, this);
+        pager.addView(settings);
         pager.setListener(p -> {
             if (p == appsIndex) apps.reload();
         });
         root.addView(pager, new FrameLayout.LayoutParams(-1, -1));
-        settings = null;
         pager.show(Math.min(keepPage, pager.getChildCount() - 1), false);
         home.onVehicle(vehicle.last());
         home.onConn(conn.last());
@@ -970,8 +987,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // conferme, elenchi, avvisi)
         com.mg4.launcher.svc.RetroReturn.noteLauncherShown("intent HOME del sistema");
         if (inFront) closePopups("tasto Home");
-        closeSettings();
-        closeApps();
+        if (pager != null) pager.show(homeIndex, true);
     }
 
     /** Toglie dalla schermata tutto ciò che non è la home/app o le impostazioni: popup dei gruppi, conferme, avvisi. */
@@ -992,8 +1008,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     @Override
     public void onBackPressed() {
         if (wrongFirmware) return;
-        if (settings != null) closeSettings();
-        else if (pager != null && pager.page() != homeIndex) closeApps();
+        if (pager != null && pager.page() != homeIndex) pager.show(homeIndex, true);
         // altrimenti il launcher resta dov'è
     }
 
@@ -1078,11 +1093,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void openSettings() {
-        if (settings == null) {
-            settings = new SettingsView(this, theme, prefs, this);
-            root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
-            if (updPopup != null) updPopup.bringToFront();
-        }
+        if (pager != null) pager.show(settingsIndex, true);
     }
 
     @Override
@@ -1214,7 +1225,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             }
             // GIF: riproduzione nativa, nessuna preparazione di fotogrammi necessaria.
             runOnUiThread(() -> {
-                if (settings != null) closeSettings();
+                if (onSettingsPage()) closeSettings();
                 if (home != null) home.testChargeAnim(dir, slug, () -> Diag.put("ricarica.prova", "finita · " + slug));
             });
         }, "mg4-prova-animazione").start();
@@ -1284,10 +1295,48 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void closeSettings() {
-        if (settings != null) {
-            root.removeView(settings);
-            settings = null;
-        }
+        if (pager != null) pager.show(homeIndex, true);
+    }
+
+    private boolean onSettingsPage() {
+        return pager != null && pager.page() == settingsIndex;
+    }
+
+    /** 1.0.7: nome strada sotto ora/data nella pagina mappa a tutto schermo (si nasconde se vuoto). */
+    private void setCleanStreet(String name) {
+        if (cleanStreet == null) return;
+        String n = name == null ? "" : name.trim();
+        cleanStreet.setText(n);
+        cleanStreet.setVisibility(n.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    /** 1.0.7: banner WhatsApp calmo in cima alla home; al tocco legge il messaggio ad alta voce. */
+    private void showWaBanner(String sender, String text) {
+        try {
+            if (prefs == null || !prefs.waReadAloud() || root == null || theme == null) return;
+            if (waBanner != null) { try { root.removeView(waBanner); } catch (Throwable e) {} waBanner = null; }
+            final String msg = (sender == null ? "WhatsApp" : sender) + ": " + (text == null ? "" : text);
+            LinearLayout b = new LinearLayout(this);
+            b.setOrientation(LinearLayout.VERTICAL);
+            b.setBackground(com.mg4.launcher.ui.Ui.round(theme.panel, com.mg4.launcher.ui.Ui.dp(this, 18)));
+            int px = com.mg4.launcher.ui.Ui.dp(this, 22), py = com.mg4.launcher.ui.Ui.dp(this, 16);
+            b.setPadding(px, py, px, py);
+            b.addView(com.mg4.launcher.ui.Ui.text(this, sender == null ? "WhatsApp" : sender, 20, theme.text, com.mg4.launcher.ui.Ui.MEDIUM));
+            TextView tx = com.mg4.launcher.ui.Ui.text(this, (text == null ? "" : text) + "    ·  tap to hear", 16, theme.sub, com.mg4.launcher.ui.Ui.REGULAR);
+            tx.setMaxLines(2);
+            tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            b.addView(tx);
+            b.setClickable(true);
+            b.setOnClickListener(v -> com.mg4.launcher.svc.Speak.say(this, msg));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    com.mg4.launcher.ui.Ui.dp(this, 620), -2,
+                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = com.mg4.launcher.ui.Ui.dp(this, 20);
+            waBanner = b;
+            root.addView(b, lp);
+            final View toRemove = b;
+            root.postDelayed(() -> { try { if (waBanner == toRemove) { root.removeView(toRemove); waBanner = null; } } catch (Throwable e) {} }, 12_000);
+        } catch (Throwable e) {}
     }
 
     @Override

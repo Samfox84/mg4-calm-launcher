@@ -49,7 +49,8 @@ public final class AppsView extends LinearLayout {
     private final AppCatalog catalog;
     private final Host host;
     private final Prefs prefs;
-    private final float k;   // scala della schermata App (dimensioneApp)
+    private float k;   // scala della schermata App (auto-fit a una pagina)
+    private int cols = COLUMNS;   // colonne calcolate per far stare tutto senza scorrere
     private final LinearLayout content;
     private final TextView editBtn;
     private boolean editing;
@@ -161,51 +162,49 @@ public final class AppsView extends LinearLayout {
         Context c = getContext();
         content.removeAllViews();
         Set<String> hidden = prefs.hiddenApps();
-        String note = editing ? L.s(R.string.edit_note) : null;
-        // 0.9.5: anche le app dell'auto si possono nascondere in Modifica (stesso elenco delle app nascoste)
+
+        // 1.0.7: una sola pagina, senza scorrere. Tutte le app in un'unica griglia,
+        // nell'ordine utile (scorciatoie, poi auto per categoria, poi le tue).
         List<AppCatalog.App> car = new ArrayList<>();
         List<AppCatalog.App> shortcuts = new ArrayList<>();
         for (AppCatalog.App a : catalog.carApps(host.navPackageHint())) {
             if (!(editing || !hidden.contains(key(a)))) continue;
-            // 1.0.5: le scorciatoie Android (Impostazioni/File) vanno nella riga in cima, senza intestazione.
             if ("shortcut".equals(a.category)) shortcuts.add(a); else car.add(a);
         }
-        // Scorciatoie: prima riga in assoluto, a portata di dito.
-        boolean firstGroup = true;
-        if (!shortcuts.isEmpty()) {
-            addGrid(c, shortcuts, hidden);
-            firstGroup = false;
+        List<AppCatalog.App> ordered = new ArrayList<>();
+        ordered.addAll(shortcuts);
+        for (int g = 0; g < CAT_KEYS.length; g++)
+            for (AppCatalog.App a : car)
+                if (CAT_KEYS[g].equals(a.category)) ordered.add(a);
+        for (AppCatalog.App a : car)
+            if (a.category == null || !isKnownCat(a.category)) ordered.add(a);
+        for (AppCatalog.App a : catalog.userApps())
+            if (editing || !hidden.contains(key(a))) ordered.add(a);
+
+        if (editing) {
+            content.addView(section(c, L.s(R.string.section_mine), L.s(R.string.edit_note)),
+                    Ui.margins(new LayoutParams(-1, -2), 0, 0, 0, 0));
         }
-        // Auto raggruppata per categoria (Guida, Navigazione, Media, Sistema). Ogni gruppo ha la sua intestazione.
-        for (int g = 0; g < CAT_KEYS.length; g++) {
-            List<AppCatalog.App> group = new ArrayList<>();
-            for (AppCatalog.App a : car) {
-                if (CAT_KEYS[g].equals(a.category)) group.add(a);
-            }
-            if (group.isEmpty()) continue;
-            content.addView(section(c, L.s(CAT_TITLES[g]), note),
-                    Ui.margins(new LayoutParams(-1, -2), firstGroup ? 0 : dp(14), 0, 0, 0));
-            addGrid(c, group, hidden);
-            firstGroup = false;
+        fitGrid(ordered.size(), editing);
+        addGrid(c, ordered, hidden);
+    }
+
+    /** Sceglie colonne e scala perché tutte le "n" app stiano in una pagina, senza scorrere. */
+    private void fitGrid(int n, boolean withNote) {
+        if (n <= 0) { cols = COLUMNS; return; }
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float availW = dm.widthPixels - dp(20) * 2 - dp(32) * 2 - dp(12);
+        float availH = dm.heightPixels - dp(92) - dp(44) - dp(16) - (withNote ? dp(30) : 0);
+        float baseW = dp(88), baseH = dp(124);
+        float maxK = prefs.appsScaleFactor();
+        float best = 0; int bestCols = COLUMNS;
+        for (int cc = 4; cc <= 16; cc++) {
+            int rows = (n + cc - 1) / cc;
+            float s = Math.min(availW / (cc * baseW), availH / (rows * baseH));
+            if (s > best) { best = s; bestCols = cc; }
         }
-        // app dell'auto senza categoria nota (firmware diversi): finiscono in un gruppo "Auto" di scorta
-        List<AppCatalog.App> other = new ArrayList<>();
-        for (AppCatalog.App a : car) {
-            if (a.category == null || !isKnownCat(a.category)) other.add(a);
-        }
-        if (!other.isEmpty()) {
-            content.addView(section(c, L.s(R.string.section_car), note),
-                    Ui.margins(new LayoutParams(-1, -2), firstGroup ? 0 : dp(14), 0, 0, 0));
-            addGrid(c, other, hidden);
-            firstGroup = false;
-        }
-        List<AppCatalog.App> all = catalog.userApps();
-        List<AppCatalog.App> mine = new ArrayList<>();
-        for (AppCatalog.App a : all) {
-            if (editing || !hidden.contains(key(a))) mine.add(a);
-        }
-        content.addView(section(c, L.s(R.string.section_mine), note), Ui.margins(new LayoutParams(-1, -2), firstGroup ? 0 : dp(14), 0, 0, 0));
-        if (!mine.isEmpty()) addGrid(c, mine, hidden);
+        cols = bestCols;
+        k = Math.max(0.42f, Math.min(best, maxK));
     }
 
     private static boolean isKnownCat(String cat) {
@@ -228,14 +227,14 @@ public final class AppsView extends LinearLayout {
     private void addGrid(Context c, List<AppCatalog.App> apps, Set<String> editable) {
         LinearLayout row = null;
         for (int i = 0; i < apps.size(); i++) {
-            if (i % COLUMNS == 0) {
+            if (i % cols == 0) {
                 row = Ui.row(c);
                 content.addView(row, new LayoutParams(-1, dp(124 * k)));
             }
             row.addView(tile(c, apps.get(i), editable), Ui.lpWeight(0, -1, 1));
         }
         if (row != null) {
-            for (int k = apps.size() % COLUMNS; k != 0 && k < COLUMNS; k++) row.addView(new View(c), Ui.lpWeight(0, -1, 1));
+            for (int j = apps.size() % cols; j != 0 && j < cols; j++) row.addView(new View(c), Ui.lpWeight(0, -1, 1));
         }
     }
 

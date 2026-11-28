@@ -487,8 +487,8 @@
     // ZB sposta tutta la curva: +1 = un livello più vicino, −1 = più lontano.
     function zoomForSpeed(ms){
       var mph=ms*2.23694, z;
-      if(mph<5) z=17; else if(mph<10) z=16.5; else if(mph<20) z=16; else if(mph<35) z=15.5;
-      else if(mph<45) z=15; else if(mph<60) z=14.5; else if(mph<70) z=14; else z=13.5;
+      if(mph<5) z=17; else if(mph<10) z=16.5; else if(mph<20) z=16; else if(mph<45) z=15.5;
+      else if(mph<60) z=14.5; else if(mph<70) z=14; else z=13.5;
       z+=ZB; if(z>18)z=18; if(z<11)z=11; return z;
     }
     var rebtn=document.getElementById('recenter'), streetEl=document.getElementById('street');

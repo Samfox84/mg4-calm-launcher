@@ -1522,7 +1522,47 @@ public final class SettingsView extends FrameLayout {
         }
     }
 
+    private void buildWhatsApp(Context c, LinearLayout col) {
+        col.addView(label(c, "WhatsApp"));
+        boolean installed = waInstalled(c);
+        LinearLayout card = card(c);
+        card.addView(row(c, "Read WhatsApp aloud",
+                "When a WhatsApp message arrives, a calm banner appears on the home - tap it to hear it read out. Needs notification access (below) and WhatsApp linked on this screen.",
+                toggle(c, prefs.waReadAloud(), on -> prefs.setWaReadAloud(on)), false));
+        LinearLayout btns = Ui.row(c);
+        if (installed) {
+            btns.addView(button(c, "Open", v -> waStart(c, c.getPackageManager().getLaunchIntentForPackage("com.whatsapp"))),
+                    Ui.margins(Ui.lp(-2, tp(60)), 0, 0, dp(12), 0));
+            btns.addView(button(c, "Uninstall", v -> waOpen(c, android.content.Intent.ACTION_DELETE, "package:com.whatsapp")),
+                    Ui.lp(-2, tp(60)));
+        } else {
+            btns.addView(button(c, "Get WhatsApp", v -> waOpen(c, android.content.Intent.ACTION_VIEW, "https://www.whatsapp.com/android/")),
+                    Ui.lp(-2, tp(60)));
+        }
+        btns.addView(button(c, "Notification access", v -> waNotifAccess(c)),
+                Ui.margins(Ui.lp(-2, tp(60)), dp(12), 0, 0, 0));
+        card.addView(row(c, installed ? "WhatsApp installed" : "WhatsApp not installed", "", btns, true));
+        col.addView(card);
+    }
+
+    private boolean waInstalled(Context c) {
+        try { return c.getPackageManager().getLaunchIntentForPackage("com.whatsapp") != null; }
+        catch (Throwable e) { return false; }
+    }
+    private void waStart(Context c, android.content.Intent i) {
+        try { if (i != null) { i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); } } catch (Throwable e) {}
+    }
+    private void waOpen(Context c, String action, String uri) {
+        try { android.content.Intent i = new android.content.Intent(action, android.net.Uri.parse(uri));
+              i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); } catch (Throwable e) {}
+    }
+    private void waNotifAccess(Context c) {
+        try { android.content.Intent i = new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+              i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); } catch (Throwable e) {}
+    }
+
     private void buildSystem(Context c, LinearLayout col) {
+        buildWhatsApp(c, col);
         Updater up = host.updater();
         col.addView(label(c, L.s(R.string.set_updates)));
         LinearLayout card = card(c);

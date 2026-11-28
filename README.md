@@ -310,6 +310,13 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.139
+- **Tutte le app in una schermata**: la griglia App si adatta (colonne e dimensione calcolate dallo schermo) così stanno tutte senza scorrere.
+- **Impostazioni scorrevoli**: le Impostazioni sono la pagina a destra delle App (scorri), non più solo dal pulsante ingranaggio.
+- **Nome strada sulla mappa a tutto schermo**: sotto l'ora e la data compare la strada corrente.
+- **Zoom mappa più stabile**: 20–45 mph ora è un'unica fascia di zoom, così non cambia in continuazione e la mappa "salta" meno.
+- **WhatsApp**: sezione in Impostazioni per scaricare/aprire/disinstallare WhatsApp; con l'accesso alle notifiche attivo, all'arrivo di un messaggio appare un banner calmo sulla home — toccalo per farlo leggere ad alta voce.
+
 #### 1.0.6-calm.135
 - **Percorso lungo senza bisogno del nome destinazione**: Apple/Google via CarPlay non mandano quasi mai il NOME della destinazione al cruscotto (solo svolte, distanze, ETA e distanza totale). Prima il percorso lungo aspettava quel nome e quindi non compariva. Ora cresce dalla **distanza totale rimanente** del feed CarPlay (es. 18,6 km) seguendo la strada in avanti e aggiornandosi dal vivo a ogni svolta. Tutto offline. La linea netta della prossima svolta resta sopra; se per una volta arriva anche il nome, il percorso si àncora ancora meglio alla destinazione geocodificata. Correzione lato Java: la distanza totale ora viene passata alla mappa sempre, anche senza nome.
 
@@ -411,6 +418,13 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.139
+- **All apps on one screen**: the Apps grid auto-fits (columns and size from the screen) so everything fits without scrolling.
+- **Swipe to Settings**: Settings is the page to the right of Apps (swipe), not only via the cog button.
+- **Road name on the full-screen map**: the current street shows under the time and date.
+- **Steadier map zoom**: 20–45 mph is now one zoom band, so it stops re-zooming and the map pops in less.
+- **WhatsApp**: a Settings section to download/open/uninstall WhatsApp; with notification access on, an incoming message shows a calm banner on the home — tap it to have it read aloud.
 
 #### 1.0.6-calm.135
 - **Long route without needing the destination name**: Apple/Google over CarPlay almost never send the destination NAME to the cluster (only turns, distances, ETA and total distance). The long route used to wait for that name, so it never appeared. It now grows from the CarPlay feed's **total remaining distance** (e.g. 18.6 km), following the road ahead and updating live at every turn. Fully offline. The crisp next-turn line stays on top; if a name does arrive, the route anchors even better to the geocoded destination. Java fix: total distance is now always passed to the map, even with no name.

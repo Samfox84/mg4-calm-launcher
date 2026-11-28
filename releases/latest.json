@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6-calm.132",
-  "apk": "releases/MG4Launcher-1.0.6-calm.132.apk",
-  "size": 9107146,
-  "notes": "calm.132: Radio/Library sempre visibili quando i pulsanti Mappa/Media/CarPlay sono nascosti"
+  "version": "1.0.7-calm.139",
+  "apk": "releases/MG4Launcher-1.0.7-calm.139.apk",
+  "size": 9115338,
+  "notes": "Tutte le app in una schermata; Impostazioni scorrevoli (pagina a destra delle App); nome strada sulla mappa a tutto schermo; zoom 20-45 mph in un'unica fascia; WhatsApp con lettura ad alta voce."
 }
