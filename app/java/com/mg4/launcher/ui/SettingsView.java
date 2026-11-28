@@ -1527,7 +1527,7 @@ public final class SettingsView extends FrameLayout {
         boolean installed = waInstalled(c);
         LinearLayout card = card(c);
         card.addView(row(c, "Read WhatsApp aloud",
-                "When a WhatsApp message arrives, a calm banner appears on the home - tap it to hear it read out. Needs notification access (below) and WhatsApp linked on this screen.",
+                "When a WhatsApp message arrives, a calm banner appears on the home - tap it to hear it read out, or tap \"Reply with Siri\" to answer by voice. Pair your phone to the car by Bluetooth so Siri uses the car's microphone. Needs notification access (below) and WhatsApp linked on this screen.",
                 toggle(c, prefs.waReadAloud(), on -> prefs.setWaReadAloud(on)), false));
         LinearLayout btns = Ui.row(c);
         if (installed) {

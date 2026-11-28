@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.139",
-  "apk": "releases/MG4Launcher-1.0.7-calm.139.apk",
+  "version": "1.0.7-calm.140",
+  "apk": "releases/MG4Launcher-1.0.7-calm.140.apk",
   "size": 9115338,
-  "notes": "Tutte le app in una schermata; Impostazioni scorrevoli (pagina a destra delle App); nome strada sulla mappa a tutto schermo; zoom 20-45 mph in un'unica fascia; WhatsApp con lettura ad alta voce."
+  "notes": "WhatsApp: pulsante \"Reply with Siri\" sul banner del messaggio (avvia Siri via Bluetooth hands-free, microfono dell'auto). Lettura ad alta voce al tocco come prima."
 }

@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.140
+- **WhatsApp: rispondi con Siri**: sul banner del messaggio ora c'è "Reply with Siri" che avvia Siri via Bluetooth hands-free, così Siri usa il microfono dell'AUTO (collega il telefono all'auto in Bluetooth). Tocca il testo per farlo leggere ad alta voce, come prima.
+
 #### 1.0.7-calm.139
 - **Tutte le app in una schermata**: la griglia App si adatta (colonne e dimensione calcolate dallo schermo) così stanno tutte senza scorrere.
 - **Impostazioni scorrevoli**: le Impostazioni sono la pagina a destra delle App (scorri), non più solo dal pulsante ingranaggio.
@@ -418,6 +421,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.140
+- **WhatsApp: reply with Siri**: the message banner now has a "Reply with Siri" button that starts Siri over hands-free Bluetooth, so Siri uses the CAR's microphone (pair your phone to the car by Bluetooth). Tap the text to have it read aloud, as before.
 
 #### 1.0.7-calm.139
 - **All apps on one screen**: the Apps grid auto-fits (columns and size from the screen) so everything fits without scrolling.

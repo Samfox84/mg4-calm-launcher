@@ -1316,18 +1316,40 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (prefs == null || !prefs.waReadAloud() || root == null || theme == null) return;
             if (waBanner != null) { try { root.removeView(waBanner); } catch (Throwable e) {} waBanner = null; }
             final String msg = (sender == null ? "WhatsApp" : sender) + ": " + (text == null ? "" : text);
+            int pad = com.mg4.launcher.ui.Ui.dp(this, 22);
             LinearLayout b = new LinearLayout(this);
             b.setOrientation(LinearLayout.VERTICAL);
             b.setBackground(com.mg4.launcher.ui.Ui.round(theme.panel, com.mg4.launcher.ui.Ui.dp(this, 18)));
-            int px = com.mg4.launcher.ui.Ui.dp(this, 22), py = com.mg4.launcher.ui.Ui.dp(this, 16);
-            b.setPadding(px, py, px, py);
-            b.addView(com.mg4.launcher.ui.Ui.text(this, sender == null ? "WhatsApp" : sender, 20, theme.text, com.mg4.launcher.ui.Ui.MEDIUM));
+            b.setPadding(pad, com.mg4.launcher.ui.Ui.dp(this, 16), pad, com.mg4.launcher.ui.Ui.dp(this, 16));
+
+            // area "ascolta": tocca per farlo leggere ad alta voce
+            LinearLayout hear = new LinearLayout(this);
+            hear.setOrientation(LinearLayout.VERTICAL);
+            hear.setClickable(true);
+            hear.addView(com.mg4.launcher.ui.Ui.text(this, sender == null ? "WhatsApp" : sender, 20, theme.text, com.mg4.launcher.ui.Ui.MEDIUM));
             TextView tx = com.mg4.launcher.ui.Ui.text(this, (text == null ? "" : text) + "    ·  tap to hear", 16, theme.sub, com.mg4.launcher.ui.Ui.REGULAR);
             tx.setMaxLines(2);
             tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            b.addView(tx);
-            b.setClickable(true);
-            b.setOnClickListener(v -> com.mg4.launcher.svc.Speak.say(this, msg));
+            hear.addView(tx);
+            hear.setOnClickListener(v -> com.mg4.launcher.svc.Speak.say(this, msg));
+            b.addView(hear);
+
+            // "Reply with Siri": avvia Siri via Bluetooth hands-free, così usa il microfono dell'auto
+            TextView reply = com.mg4.launcher.ui.Ui.text(this, "Reply with Siri", 16, theme.text, com.mg4.launcher.ui.Ui.MEDIUM);
+            reply.setBackground(com.mg4.launcher.ui.Ui.round(theme.chip, com.mg4.launcher.ui.Ui.dp(this, 14)));
+            int rpx = com.mg4.launcher.ui.Ui.dp(this, 18), rpy = com.mg4.launcher.ui.Ui.dp(this, 10);
+            reply.setPadding(rpx, rpy, rpx, rpy);
+            reply.setClickable(true);
+            reply.setOnClickListener(v -> {
+                try {
+                    String r = com.mg4.launcher.svc.BtSiri.triggerSiri(this);
+                    android.widget.Toast.makeText(this, r, android.widget.Toast.LENGTH_SHORT).show();
+                } catch (Throwable e) {}
+            });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+            rlp.topMargin = com.mg4.launcher.ui.Ui.dp(this, 12);
+            b.addView(reply, rlp);
+
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     com.mg4.launcher.ui.Ui.dp(this, 620), -2,
                     android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
@@ -1335,7 +1357,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             waBanner = b;
             root.addView(b, lp);
             final View toRemove = b;
-            root.postDelayed(() -> { try { if (waBanner == toRemove) { root.removeView(toRemove); waBanner = null; } } catch (Throwable e) {} }, 12_000);
+            root.postDelayed(() -> { try { if (waBanner == toRemove) { root.removeView(toRemove); waBanner = null; } } catch (Throwable e) {} }, 15_000);
         } catch (Throwable e) {}
     }
 
