@@ -62,7 +62,25 @@
     var map=L.map('map',{zoomControl:false,attributionControl:false,
         dragging:true,touchZoom:true,doubleClickZoom:true,scrollWheelZoom:false,inertia:true,zoomSnap:0.5}).setView([52.5,-2.5],16);
     L.control.zoom({position:'bottomright'}).addTo(map);
-    var layer=protomapsL.leafletLayer({url:purl,flavor:'dark',lang:'en',pane:'tilePane',keepBuffer:12});
+    // calm.146: tema scuro "calm" - sfondo come il nostro, parchi/verde smorzati verso il nero, strade grigie
+    var CALM_FLAVOR={
+      background:'#0E1114', earth:'#0E1114', water:'#0C1826', glacier:'#1A2028',
+      wood:'#0B0E0C', grass:'#0B0E0C', scrub:'#0B0E0C', park:'#0B0E0C', green:'#0B0E0C', zoo:'#0B0E0C', cemetery:'#0B0E0C',
+      sand:'#15181B', beach:'#15181B', pedestrian:'#15191D', pier:'#1B2024',
+      residential:'#0E1114', hospital:'#13171B', industrial:'#13171B', school:'#13171B', military:'#13171B', aerodrome:'#13171B',
+      buildings:'#171B20', runway:'#2A3036',
+      minor:'#272D33', medium:'#333A42', major:'#434B54', highway:'#4A525C', bridge:'#434B54', tunnel:'#20262C',
+      boundaries:'#39414A',
+      city_label:'#C2C9D0', city_label_halo:'#0E1114',
+      country_label:'#AEB6BF', state_label:'#8B939C', state_label_halo:'#0E1114',
+      subplace_label:'#9AA2AB', subplace_label_halo:'#0E1114',
+      address_label:'#79818A', address_label_halo:'#0E1114', ocean_label:'#4A6072',
+      roads_label_major:'#AEB6BF', roads_label_major_halo:'#0E1114',
+      roads_label_minor:'#8B939C', roads_label_minor_halo:'#0E1114'
+    };
+    var layer;
+    try{ layer=protomapsL.leafletLayer({url:purl,flavor:CALM_FLAVOR,lang:'en',pane:'tilePane',keepBuffer:12}); }
+    catch(eFl){ try{AndroidMap.status('flavor-fallback:'+eFl);}catch(_){} layer=protomapsL.leafletLayer({url:purl,flavor:'dark',lang:'en',pane:'tilePane',keepBuffer:12}); }
     var tileN=0, reported=false;
     function ok(){ if(!reported){reported=true; try{AndroidMap.status('engine-ok');}catch(e){}} }
     if (layer.on){ layer.on('load', ok); layer.on('tileload', function(){ tileN++; }); layer.on('tileerror', function(){ try{AndroidMap.status('engine-error:tileerror');}catch(e){} }); }

@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.146
+- **Mappa grande in stile "calm"**: la mappa a schermo intero ora usa i nostri colori scuri invece del tema generico - sfondo come il resto dell'app, strade grigie, e parchi/verde smorzati verso il nero per restare scuri. Se il tema personalizzato non parte, ripiega da sé su quello scuro di prima, così la mappa non si rompe mai.
+
 #### 1.0.7-calm.145
 - **Aggiornamento automatico anche per CalmPlay**: lo stesso avviso con conto alla rovescia di 60 s che il launcher usa per sé ora vale anche per CalmPlay. All'avvio (primi 5 minuti, su Wi-Fi) controlla e installa da solo la nuova CalmPlay, a mani libere. Prima il launcher (se si aggiorna si riavvia), poi CalmPlay.
 
@@ -432,6 +435,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.146
+- **"Calm" big map theme**: the full-screen map now uses our own dark colours instead of the generic theme - background matching the rest of the app, grey roads, and parks/greenery muted toward black so they stay dark. If the custom theme ever fails to load it falls back to the previous dark theme by itself, so the map can't break.
 
 #### 1.0.7-calm.145
 - **Automatic updates for CalmPlay too**: the same 60-second countdown toast the launcher uses for itself now also covers CalmPlay. On startup (first 5 minutes, on Wi-Fi) it checks and silently auto-installs a new CalmPlay, hands-free. Launcher first (it restarts if it updates), then CalmPlay.

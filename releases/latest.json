@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.145",
-  "apk": "releases/MG4Launcher-1.0.7-calm.145.apk",
+  "version": "1.0.7-calm.146",
+  "apk": "releases/MG4Launcher-1.0.7-calm.146.apk",
   "size": 9119434,
-  "notes": "CalmPlay now auto-updates too: the same 60-second countdown toast the launcher uses for itself also installs a new CalmPlay hands-free on startup (Wi-Fi). Launcher first, then CalmPlay."
+  "notes": "Big map now uses our own calm dark palette - app-matching background, grey roads, parks/greenery muted toward black. Falls back to the stock dark theme if the custom one fails."
 }
