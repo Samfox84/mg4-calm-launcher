@@ -306,15 +306,15 @@ public final class SettingsView extends FrameLayout {
                 busy && lastStatus != null ? lastStatus : L.s(r != null ? R.string.upd_current : R.string.upd_unknown)),
             new LinearLayout.LayoutParams(-1, -2));
 
-        // --- DiPlay: riquadro rimosso dal menu (calm.121) ---
-        if (false && prefs.diplayUpdateCheck()) {
+        // --- CalmPlay: aggiornamento via launcher (installazione silenziosa, firma platform) ---
+        if (prefs.diplayUpdateCheck()) {
         Updater.Release d = lastDiPlay;
         Updater.Release dpInst = up.installedDiPlay();        // 1.0.6: versione installata letta ora (niente etichette stantie)
         String instVer = dpInst != null ? dpInst.installed : null;
         boolean dpOffer = instVer == null || (d != null && d.newer);   // offre solo se non installata o se c'è davvero una versione più nuova
-        String dpTitle = "DiPlay " + (instVer != null ? instVer : "(not installed)");
+        String dpTitle = "CalmPlay " + (instVer != null ? instVer : "(not installed)");
         String dpHeader = instVer == null
-                ? (d != null ? "Install DiPlay " + d.tag : "Install DiPlay")
+                ? (d != null ? "Install CalmPlay " + d.tag : "Install CalmPlay")
                 : "New version " + (d != null ? d.tag : "");
         String dpSub = lastDiPlayStatus != null ? lastDiPlayStatus
                 : instVer == null ? "Tap Install — no USB stick needed"
@@ -380,7 +380,7 @@ public final class SettingsView extends FrameLayout {
         Updater up = host.updater();
         Updater.Release inst = up.installedDiPlay();          // letto ora dal sistema: niente etichette stantie
         String ver = inst != null ? inst.installed : null;
-        if (dpUpdTitle != null) dpUpdTitle.setText(ver != null ? "DiPlay " + ver : "DiPlay (not installed)");
+        if (dpUpdTitle != null) dpUpdTitle.setText(ver != null ? "CalmPlay " + ver : "CalmPlay (not installed)");
         boolean newer = lastDiPlay != null && lastDiPlay.newer;
         String sub;
         if (lastDiPlayStatus != null) sub = lastDiPlayStatus;        // messaggio in corso (download/installazione/errore)
@@ -629,14 +629,14 @@ public final class SettingsView extends FrameLayout {
             HomeView.forceLibResync = true;
             host.closeSettings();
         }), top(14));
-        card.addView(row(c, "Reclaim screen from DiPlay at startup",
-                "If DiPlay grabs the screen in the first 30 seconds after the car starts, the launcher presses Home and comes back. Only affects DiPlay – never the reverse camera. If you open DiPlay yourself, it's left alone.",
+        card.addView(row(c, "Reclaim screen from CalmPlay at startup",
+                "If CalmPlay grabs the screen in the first 30 seconds after the car starts, the launcher presses Home and comes back. Only affects CalmPlay – never the reverse camera. If you open CalmPlay yourself, it's left alone.",
                 toggle(c, prefs.reclaimScreen(), on -> prefs.setReclaimScreen(on)), false));
-        card.addView(row(c, "Check for DiPlay updates",
-                "Off by default. When off, the launcher never checks GitHub for a newer DiPlay and never shows a DiPlay update prompt - it just shows the installed version. Turn on only if you want to be told when a new DiPlay is out.",
+        card.addView(row(c, "Check for CalmPlay updates",
+                "On by default. The launcher checks GitHub for a newer CalmPlay and shows an update box when one is available, installing it silently - no USB stick. Turn off to just show the installed version and never check.",
                 toggle(c, prefs.diplayUpdateCheck(), on -> { prefs.setDiplayUpdateCheck(on); host.updater().checkDiPlay(); }), false));
-        card.addView(row(c, "DiPlay microphone fix",
-                "On by default. Turns on the car's VR microphone routing while DiPlay is open, the same way the official MG CarPlay does, so Siri and message replies hear your voice. Turn off only if it affects other audio.",
+        card.addView(row(c, "CalmPlay microphone fix",
+                "On by default. Turns on the car's VR microphone routing while CalmPlay is open, the same way the official MG CarPlay does, so Siri and message replies hear your voice. Turn off only if it affects other audio.",
                 toggle(c, prefs.diplayMicFix(), on -> { prefs.setDiplayMicFix(on); if (on) com.mg4.launcher.svc.DiPlayMic.enable(getContext()); }), false));
         // 1.0.6 (test): avvia Siri via Bluetooth, così usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless
         final TextView[] btSiriSub = new TextView[1];
@@ -658,7 +658,7 @@ public final class SettingsView extends FrameLayout {
                 "Soft fades and a gentle tap response across the launcher - panel switches, album art, pop-ups and buttons. On by default; turn off for instant, motion-free screens.",
                 toggle(c, prefs.smoothAnim(), on -> { prefs.setSmoothAnim(on); com.mg4.launcher.ui.Ui.animations = on; }), false));
         card.addView(row(c, "Joystick controls media",
-                "Make the steering-wheel joystick skip and play/pause whatever's actually playing - CarPlay, DiPlay or your own library - not just the car's USB/Bluetooth. Left/right = previous/next; long-press the joystick = play/pause. The car's own sources are left to the system so nothing double-skips. (The joystick must be in its media mode.)",
+                "Make the steering-wheel joystick skip and play/pause whatever's actually playing - CarPlay, CalmPlay or your own library - not just the car's USB/Bluetooth. Left/right = previous/next; long-press the joystick = play/pause. The car's own sources are left to the system so nothing double-skips. (The joystick must be in its media mode.)",
                 toggle(c, prefs.joystickMedia(), on -> prefs.setJoystickMedia(on)), false));
         buildComfortControls(c, card);
         buildMapPageControls(c, card);
@@ -1527,7 +1527,7 @@ public final class SettingsView extends FrameLayout {
         boolean installed = waInstalled(c);
         LinearLayout card = card(c);
         card.addView(row(c, "Read WhatsApp aloud",
-                "When a WhatsApp message arrives, a calm banner appears on the home - tap it to hear it read out, or tap \"Reply with Siri\" to answer by voice. Pair your phone to the car by Bluetooth so Siri uses the car's microphone. Needs notification access (below) and WhatsApp linked on this screen.",
+                "When a WhatsApp message arrives, a calm banner appears on the home - tap it to hear it read out, or tap \"Reply with Siri\" to answer by voice. Pair your phone to the car by Bluetooth so Siri uses the car's microphone. Needs notification access (below) and WhatsApp linked on this screen. Tap \"Test read-aloud\" below to check the car can actually speak.",
                 toggle(c, prefs.waReadAloud(), on -> prefs.setWaReadAloud(on)), false));
         LinearLayout btns = Ui.row(c);
         if (installed) {
@@ -1543,8 +1543,23 @@ public final class SettingsView extends FrameLayout {
         }
         btns.addView(button(c, "Notification access", v -> waNotifAccess(c)),
                 Ui.margins(Ui.lp(-2, tp(60)), dp(12), 0, 0, 0));
-        card.addView(row(c, installed ? "WhatsApp installed" : "WhatsApp not installed", "", btns, true));
+        // calm: pulsante di prova - parla subito una frase, cosi' si vede se la testata ha un motore vocale
+        btns.addView(button(c, "Test read-aloud", v -> com.mg4.launcher.svc.Speak.test(c,
+                (msg, ok) -> android.widget.Toast.makeText(c, msg, android.widget.Toast.LENGTH_LONG).show())),
+                Ui.margins(Ui.lp(-2, tp(60)), dp(12), 0, 0, 0));
+        String waState = (installed ? "WhatsApp installed" : "WhatsApp not installed")
+                + "  -  " + (notifAccess(c) ? "notification access ON" : "notification access OFF");
+        card.addView(row(c, waState, "", btns, true));
         col.addView(card);
+    }
+
+    /** true se il launcher ha davvero l'accesso alle notifiche (necessario per vedere i messaggi WhatsApp). */
+    private boolean notifAccess(Context c) {
+        try {
+            String flat = android.provider.Settings.Secure.getString(
+                    c.getContentResolver(), "enabled_notification_listeners");
+            return flat != null && flat.contains(c.getPackageName());
+        } catch (Throwable e) { return false; }
     }
 
     private boolean waInstalled(Context c) {
@@ -1592,7 +1607,7 @@ public final class SettingsView extends FrameLayout {
         dpBtns.addView(dpUpdInstallBtn, Ui.margins(Ui.lp(-2, tp(60)), 0, 0, dp(12), 0));
         dpUpdCheckBtn = button(c, L.s(R.string.btn_check), v -> up.checkDiPlay());
         dpBtns.addView(dpUpdCheckBtn, Ui.lp(-2, tp(60)));
-        LinearLayout dpr = row(c, "DiPlay", "", dpBtns, true);
+        LinearLayout dpr = row(c, "CalmPlay", "", dpBtns, true);
         dpUpdTitle = (TextView) ((ViewGroup) dpr.getChildAt(0)).getChildAt(0);
         dpUpdSub = (TextView) ((ViewGroup) dpr.getChildAt(0)).getChildAt(1);
         // calm.121: riga DiPlay rimossa dal menu (DiPlay non è installato/usato). I controlli restano ma non mostrati.
@@ -1784,7 +1799,7 @@ public final class SettingsView extends FrameLayout {
     private void buildCluster(Context c, LinearLayout col) {
         LinearLayout card = card(c);
         card.addView(row(c, "CarPlay turns on the native cluster (recommended)",
-                "Shows your CarPlay turn-by-turn on the car's OWN cluster display, using the car's native nav graphics - no DiPlay, no screen capture. The launcher just feeds the car's cluster service the turn data read from wired CarPlay, so you keep the microphone AND get real cluster directions. ON by default. This and 'Map on the cluster' below can't both run (they'd fight for the same screen), so turning this on turns that off. If the cluster misbehaves, turn this off and reconnect CarPlay.",
+                "Shows your CarPlay turn-by-turn on the car's OWN cluster display, using the car's native nav graphics - no CalmPlay, no screen capture. The launcher just feeds the car's cluster service the turn data read from wired CarPlay, so you keep the microphone AND get real cluster directions. ON by default. This and 'Map on the cluster' below can't both run (they'd fight for the same screen), so turning this on turns that off. If the cluster misbehaves, turn this off and reconnect CarPlay.",
                 toggle(c, prefs.clusterFeed(), on -> {
                     prefs.setClusterFeed(on);
                     if (on) {
@@ -1799,7 +1814,7 @@ public final class SettingsView extends FrameLayout {
                     }
                 }), false));
         card.addView(row(c, "Map on the cluster",
-                "Draws the launcher's own live map on the instrument cluster (the screen behind the wheel): your position, and the road AHEAD to your next turn drawn as a highlighted line (read from Apple/Google Maps via wired CarPlay). Only draws the line when it can confirm you're on that road, so it never shows a wrong route. Independent of DiPlay — needs GPS + the offline map. OFF by default. If it misbehaves, turn it off; it can't stop the launcher. Everything goes to the diagnostic log.",
+                "Draws the launcher's own live map on the instrument cluster (the screen behind the wheel): your position, and the road AHEAD to your next turn drawn as a highlighted line (read from Apple/Google Maps via wired CarPlay). Only draws the line when it can confirm you're on that road, so it never shows a wrong route. Independent of CalmPlay — needs GPS + the offline map. OFF by default. If it misbehaves, turn it off; it can't stop the launcher. Everything goes to the diagnostic log.",
                 toggle(c, prefs.clusterMap(), on -> {
                     prefs.setClusterMap(on);
                     if (on) {
@@ -1887,7 +1902,7 @@ public final class SettingsView extends FrameLayout {
 
         // aspetto del cluster DiPlay (colore tenuto / luminosità / preset)
         LinearLayout look = card(c);
-        look.addView(Ui.text(c, "DiPlay cluster look", Ui.ts(18), t.text, Ui.MEDIUM), top(4));
+        look.addView(Ui.text(c, "CalmPlay cluster look", Ui.ts(18), t.text, Ui.MEDIUM), top(4));
         buildClusterLook(c, look);
         col.addView(look, topFull(14));
     }
@@ -1957,7 +1972,7 @@ public final class SettingsView extends FrameLayout {
         apply.setBackground(Ui.pressable(c, t.chip, 14 * Ui.K, t)); apply.setClickable(true);
         apply.setOnClickListener(v -> { saveClusterCfg(); host.reconnectDiplay(); });
         card.addView(row(c, "Apply to the dash",
-                "Saves these and restarts DiPlay so the cluster picks them up.", apply, false));
+                "Saves these and restarts CalmPlay so the cluster picks them up.", apply, false));
 
         card.addView(row(c, "Live map as full-screen background (experimental)",
                 "Off: the map stays in its panel, as now. On: the live map fills the whole screen behind the boxes.",

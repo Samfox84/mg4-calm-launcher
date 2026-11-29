@@ -310,6 +310,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.144
+- **Aggiornamento di CalmPlay dal launcher**: il riquadro "CalmPlay – Update" nelle Impostazioni torna attivo ed è acceso di default. Il launcher (firmato platform) installa CalmPlay in silenzio, senza chiavetta, prendendo l'APK dal repo del launcher. Punta solo alla nostra CalmPlay (com.shihab.diplay.hudtest) e le etichette dicono "CalmPlay", non "DiPlay".
+- **WhatsApp: pulsante "Test read-aloud"**: nelle Impostazioni (scheda System, scheda WhatsApp) prova subito la voce e dice se la testata ha un motore vocale. Mostra anche lo stato dell'accesso alle notifiche.
+- **Voce automatica**: la lettura ad alta voce accende da sola un motore vocale già presente ma disattivato e lo imposta come predefinito, così funziona senza scaricare nulla se un motore c'è.
+
 #### 1.0.7-calm.141
 - **WhatsApp: scaricamento diretto**: "Get WhatsApp" ora scarica l'APK ufficiale con DownloadManager (risolve ogni volta il link corrente dal sito, così non scade) e avvia l'installazione, invece di aprire solo il browser.
 
@@ -424,6 +429,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.144
+- **Update CalmPlay from the launcher**: the "CalmPlay – Update" box in Settings is back and on by default. The platform-signed launcher installs CalmPlay silently (no USB stick), taking the APK from the launcher's own repo. It targets only our CalmPlay (com.shihab.diplay.hudtest) and the labels say "CalmPlay", not "DiPlay".
+- **WhatsApp "Test read-aloud" button**: in Settings (System tab, WhatsApp card) it speaks a test phrase and tells you whether the head unit has a voice engine, and shows notification-access state.
+- **Automatic voice**: read-aloud switches on a voice engine that's installed but disabled and sets it as default, so it works with no download when an engine exists.
 
 #### 1.0.7-calm.141
 - **WhatsApp: direct download**: "Get WhatsApp" now downloads the official APK with DownloadManager (it resolves the current link from the site each time, so it doesn't expire) and starts the install, instead of just opening the browser.

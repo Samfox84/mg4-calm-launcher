@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.141",
-  "apk": "releases/MG4Launcher-1.0.7-calm.141.apk",
+  "version": "1.0.7-calm.144",
+  "apk": "releases/MG4Launcher-1.0.7-calm.144.apk",
   "size": 9119434,
-  "notes": "WhatsApp: Get WhatsApp scarica l'APK ufficiale con DownloadManager (link risolto dal sito ogni volta, non scade) e avvia l'installazione. Reply with Siri sul banner come prima."
+  "notes": "CalmPlay update from the launcher: the CalmPlay - Update box is back and on by default (silent install, no USB stick). Plus a WhatsApp Test read-aloud button and automatic voice-engine setup."
 }

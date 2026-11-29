@@ -80,7 +80,7 @@ public final class Prefs {
     public void setJoystickMedia(boolean v) { sp.edit().putBoolean("joystickMedia", v).apply(); }
 
     // 1.0.5: controllo aggiornamenti DiPlay — spento di default.
-    public boolean diplayUpdateCheck() { return sp.getBoolean("diplayUpdateCheck", false); }
+    public boolean diplayUpdateCheck() { return sp.getBoolean("diplayUpdateCheck", true); }
     public void setDiplayUpdateCheck(boolean v) { sp.edit().putBoolean("diplayUpdateCheck", v).apply(); }
     // 1.0.6: instradamento del microfono per DiPlay (parametro VR della chip audio). Acceso di default.
     public boolean diplayMicFix() { return sp.getBoolean("diplayMicFix", true); }

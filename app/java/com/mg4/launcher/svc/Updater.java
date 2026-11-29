@@ -436,9 +436,9 @@ public final class Updater {
 
     // ===== DiPlay: rilevamento versione e aggiornamento dalla stessa fork, uniforme col launcher =====
 
-    /** Pacchetti possibili della nostra DiPlay installata (prima la build che installiamo noi). */
+    /** Il pacchetto della NOSTRA CalmPlay (la fork che installiamo), non una DiPlay generica. */
     private static final String[] DIPLAY_PKGS = {
-        "com.shihab.diplay.hudtest", "com.shihab.diplay", "com.shilapi.xcertplay"
+        "com.shihab.diplay.hudtest"
     };
 
     private DiPlayListener dpListener;
