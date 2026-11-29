@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.146",
-  "apk": "releases/MG4Launcher-1.0.7-calm.146.apk",
+  "version": "1.0.7-calm.147",
+  "apk": "releases/MG4Launcher-1.0.7-calm.147.apk",
   "size": 9119434,
-  "notes": "Big map now uses our own calm dark palette - app-matching background, grey roads, parks/greenery muted toward black. Falls back to the stock dark theme if the custom one fails."
+  "notes": "Reverted the calm.146 big-map theme - the full-screen map is back exactly as it was."
 }
