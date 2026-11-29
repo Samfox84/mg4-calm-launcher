@@ -306,7 +306,11 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             boolean ok = prefs.updatePopup()                                 // rispetta l'interruttore dell'utente
                     && !com.mg4.launcher.svc.HomeMode.officina(getApplicationContext())
                     && autoToast == null && updPopup == null && !updater.isBusy() && isWifi();
-            if (ok) updater.checkQuiet(com.mg4.launcher.ui.Prefs.DEFAULT_REPO, "", MainActivity.this::showAutoInstallToast);
+            if (ok) updater.checkSilent(com.mg4.launcher.ui.Prefs.DEFAULT_REPO, "", r -> {
+                // Prima il launcher (se si aggiorna si riavvia); se è già aggiornato, prova CalmPlay — stesso avviso.
+                if (r != null && r.newer && r.apkUrl != null) { showAutoInstallToast(r, false); return; }
+                updater.checkDiPlayQuiet(dp -> showAutoInstallToast(dp, true));
+            });
             if (since < AUTO_UNTIL_MS) root.postDelayed(this, AUTO_EVERY_MS);  // riprova ogni minuto nei primi 5
         }
     };
@@ -321,8 +325,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
     }
 
-    /** Avviso in basso a destra: installa da sé tra 60 s se l'utente non preme "Ignora". */
-    private void showAutoInstallToast(final Updater.Release r) {
+    /** Avviso in basso a destra: installa da sé tra 60 s se l'utente non preme "Ignora". calmplay=true → aggiorna CalmPlay. */
+    private void showAutoInstallToast(final Updater.Release r, final boolean calmplay) {
         if (r == null || autoToast != null || updPopup != null || isFinishing() || root == null) return;
         if (r.tag.equals(prefs.dismissedUpdate())) return;                    // versione già ignorata in questa sessione
         if (updater.isBusy()) return;
@@ -356,7 +360,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }), Ui.margins(Ui.lp(-2, dp(44)), 0, 0, dp(10), 0));
         rowb.addView(popupButton(L.s(R.string.auto_upd_now), t.accent, t.onAccent, v -> {
             hideAutoToast();
-            startRemoteInstall(r);
+            if (calmplay) startCalmPlayInstall(); else startRemoteInstall(r);
         }), Ui.lp(-2, dp(44)));
         card.addView(rowb, Ui.margins(new LinearLayout.LayoutParams(-1, -2), 0, dp(14), 0, 0));
 
@@ -385,7 +389,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
                 sub.setText(L.f(R.string.auto_upd_installing, r.tag));
                 View v = autoToast; autoToast = null; autoTimer = null;
                 if (v != null) root.removeView(v);
-                startRemoteInstall(r);                                        // scarica + installa (silenzioso)
+                if (calmplay) startCalmPlayInstall(); else startRemoteInstall(r);   // scarica + installa (silenzioso)
             }
         }.start();
         Diag.put("aggiornamenti.auto", "avviso 60 s per " + r.tag);
@@ -468,6 +472,12 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         if (r == null) return;
         android.widget.Toast.makeText(this, L.f(R.string.upd_downloading, r.apkName), android.widget.Toast.LENGTH_LONG).show();
         updater.installRemote(r, false);
+    }
+
+    /** Scarica e installa CalmPlay in silenzio (stesso avviso del launcher, pacchetto com.shihab.diplay.hudtest). */
+    private void startCalmPlayInstall() {
+        android.widget.Toast.makeText(this, L.f(R.string.upd_downloading, "CalmPlay"), android.widget.Toast.LENGTH_LONG).show();
+        updater.installDiPlay();
     }
 
     private final Runnable hidePopup = () -> hideUpdatePopup();

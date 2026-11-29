@@ -516,6 +516,25 @@ public final class Updater {
         });
     }
 
+    /** Controllo silenzioso di CalmPlay per l'auto-aggiornamento: chiama cb SOLO se c'è una versione più nuova. */
+    public void checkDiPlayQuiet(final Found cb) {
+        if (busy) return;
+        if (!Offline.canTry()) return;
+        bg.post(() -> {
+            try {
+                Release inst = installedDiPlay();
+                Release r = latestDiPlay();
+                r.installed = inst != null ? inst.installed : null;
+                r.newer = inst == null || r.code > inst.code;
+                lastDiPlay = r;
+                Diag.put("calmplay.auto", "fork " + r.tag + " (code " + r.code + ")" + (r.newer ? " (nuova)" : ""));
+                if (r.newer && r.apkUrl != null) main.post(() -> cb.found(r));
+            } catch (Exception e) {
+                Diag.put("calmplay.auto", "non riuscito: " + e.getClass().getSimpleName());
+            }
+        });
+    }
+
     /** Scarica e installa DiPlay (pacchetto diverso dal launcher) direttamente, senza chiavetta. */
     public void installDiPlay() {
         if (busy) return;

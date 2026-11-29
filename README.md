@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.145
+- **Aggiornamento automatico anche per CalmPlay**: lo stesso avviso con conto alla rovescia di 60 s che il launcher usa per sé ora vale anche per CalmPlay. All'avvio (primi 5 minuti, su Wi-Fi) controlla e installa da solo la nuova CalmPlay, a mani libere. Prima il launcher (se si aggiorna si riavvia), poi CalmPlay.
+
 #### 1.0.7-calm.144
 - **Aggiornamento di CalmPlay dal launcher**: il riquadro "CalmPlay – Update" nelle Impostazioni torna attivo ed è acceso di default. Il launcher (firmato platform) installa CalmPlay in silenzio, senza chiavetta, prendendo l'APK dal repo del launcher. Punta solo alla nostra CalmPlay (com.shihab.diplay.hudtest) e le etichette dicono "CalmPlay", non "DiPlay".
 - **WhatsApp: pulsante "Test read-aloud"**: nelle Impostazioni (scheda System, scheda WhatsApp) prova subito la voce e dice se la testata ha un motore vocale. Mostra anche lo stato dell'accesso alle notifiche.
@@ -429,6 +432,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.145
+- **Automatic updates for CalmPlay too**: the same 60-second countdown toast the launcher uses for itself now also covers CalmPlay. On startup (first 5 minutes, on Wi-Fi) it checks and silently auto-installs a new CalmPlay, hands-free. Launcher first (it restarts if it updates), then CalmPlay.
 
 #### 1.0.7-calm.144
 - **Update CalmPlay from the launcher**: the "CalmPlay – Update" box in Settings is back and on by default. The platform-signed launcher installs CalmPlay silently (no USB stick), taking the APK from the launcher's own repo. It targets only our CalmPlay (com.shihab.diplay.hudtest) and the labels say "CalmPlay", not "DiPlay".
