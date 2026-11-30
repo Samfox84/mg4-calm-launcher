@@ -3363,7 +3363,7 @@ public final class HomeView extends LinearLayout {
         // ---- calm.149: lettore LOCALE da chiavetta USB (porta USB-C del headunit) ----------------------------
         // Stesso stile del menu streaming: cartelle + brani con "Play all". NON tocca nessun database (né auto né
         // launcher): legge i file dalla chiavetta e li riproduce dallo stesso MusicPlayer (tasti al volante inclusi).
-        private static boolean isUsbAudio(java.io.File f) {
+        private boolean isUsbAudio(java.io.File f) {
             if (f == null || !f.isFile()) return false;
             String n = f.getName().toLowerCase();
             return n.endsWith(".mp3") || n.endsWith(".flac") || n.endsWith(".m4a") || n.endsWith(".aac")
