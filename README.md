@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.148
+- **Info scheda (diagnostica, sola lettura)**: il log diagnostico ora include una sezione "BOARD INFO / SCREEN SIZE" con i valori che il bootloader copia dal chip VIP all'avvio (yfve,lcdtype = misura dello schermo: 4 = 12,3", 5 = 10,25"). Non scrive nulla e non serve root.
+
 #### 1.0.7-calm.147
 - **Mappa grande ripristinata**: annullato il tema "calm" della mappa a schermo intero di calm.146; la mappa grande torna esattamente com'era prima.
 
@@ -438,6 +441,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.148
+- **Board info (diagnostic, read-only)**: the diagnostic log now includes a "BOARD INFO / SCREEN SIZE" section with the values the bootloader copies from the VIP chip at boot (yfve,lcdtype = screen size: 4 = 12.3", 5 = 10.25"). Writes nothing, needs no root.
 
 #### 1.0.7-calm.147
 - **Big map reverted**: undid the calm.146 "calm" theme on the full-screen map; the big map is back exactly as it was.

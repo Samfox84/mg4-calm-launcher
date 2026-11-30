@@ -242,6 +242,40 @@ public final class Diag {
         return sb.length() == 0 ? "nessuna riga RadioFix nel logcat\n" : sb.toString();
     }
 
+    /**
+     * calm.148: sola lettura. Valori che il bootloader copia dal chip VIP nel device tree a ogni avvio
+     * (yfve,lcdtype = FP_SIZE: 0=8" 1=10.4" 2=14" 3=10.1" 4=12.3" 5=10.25"). Nessuna scrittura, nessun root.
+     */
+    private static String boardInfo() {
+        String script =
+            "for b in /proc/device-tree /sys/firmware/devicetree/base; do echo \"-- $b/board_info\"; " +
+            "for f in yfve,board yfve,carmode yfve,lcdtype yfve,amp_type yfve,vision_type yfve,hw_variant; do " +
+            "printf '%s = ' \"$f\"; od -An -tx1 \"$b/board_info/$f\" 2>&1 | tr -d '\\n'; echo; done; done; " +
+            "for n in i2c@11007000/serializer@1a i2c@11009000/serializer@0c; do echo \"-- $n\"; " +
+            "ls /proc/device-tree/$n 2>&1 | tr '\\n' ' '; echo; " +
+            "for f in compatible status reg resolution-index; do printf '%s = ' \"$f\"; od -An -c /proc/device-tree/$n/$f 2>&1 | tr -d '\\n'; echo; done; done; " +
+            "echo '-- getprop'; getprop 2>&1 | grep -iE 'lcd|screen|panel|variant|board|carmode|fp_size|yfve|vip|cal_' | head -40";
+        StringBuilder sb = new StringBuilder();
+        try {
+            Process p = Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c", script});
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                String l;
+                int n = 0;
+                while ((l = r.readLine()) != null && n++ < 200) sb.append(l).append('\n');
+            }
+            p.waitFor();
+            String all = sb.toString();
+            int i = all.indexOf("yfve,lcdtype = ");
+            if (i >= 0) {
+                int e = all.indexOf('\n', i);
+                put("board.lcdtype", all.substring(i + 15, e < 0 ? all.length() : e).trim());
+            }
+        } catch (Exception e) {
+            sb.append("board info non disponibile: ").append(e).append('\n');
+        }
+        return sb.length() == 0 ? "(vuoto)\n" : sb.toString();
+    }
+
     /** Testo completo del log: versione, valori attuali, eventi recenti, logcat del launcher (stesso formato della SWI69). */
     public static String buildLog(Context c) {
         StringBuilder sb = new StringBuilder();
@@ -260,6 +294,7 @@ public final class Diag {
         sb.append("===== CALIBRAZIONE PERCORSO (calm.113) =====\n").append(calibDump()).append('\n');
         sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
+        sb.append("===== BOARD INFO / SCREEN SIZE (calm.148) =====\n").append(boardInfo()).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());
         sb.append("\n===== CATTURA NAV CARPLAY (calm.112) =====\n").append(navcat());
         return sb.toString();
