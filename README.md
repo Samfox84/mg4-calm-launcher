@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.149
+- **Lettore USB locale nella Libreria**: nel menu Libreria, accanto ad Albums e Playlists, c'è ora **Local (USB)**. Sfoglia la chiavetta inserita nella porta USB-C del headunit (cartelle e brani) con "Play all", esattamente come lo streaming. I file NON vengono aggiunti a nessun database (né dell'auto né del launcher): si leggono e si riproducono dal lettore del launcher, tasti al volante compresi. Funziona anche se la libreria in streaming non è ancora scaricata. Formati: mp3, flac, m4a, aac, ogg, opus, wav, wma, mka.
+
 #### 1.0.7-calm.148
 - **Info scheda (diagnostica, sola lettura)**: il log diagnostico ora include una sezione "BOARD INFO / SCREEN SIZE" con i valori che il bootloader copia dal chip VIP all'avvio (yfve,lcdtype = misura dello schermo: 4 = 12,3", 5 = 10,25"). Non scrive nulla e non serve root.
 
@@ -441,6 +444,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.149
+- **Local USB player in the Library**: the Library menu now has **Local (USB)** next to Albums and Playlists. It browses the stick in the head unit's USB-C port (folders and tracks) with a "Play all", exactly like streaming. Files are NOT added to any database (car or launcher) — they're read and played by the launcher's own player, steering-wheel buttons included. Works even if the streaming library isn't downloaded. Formats: mp3, flac, m4a, aac, ogg, opus, wav, wma, mka.
 
 #### 1.0.7-calm.148
 - **Board info (diagnostic, read-only)**: the diagnostic log now includes a "BOARD INFO / SCREEN SIZE" section with the values the bootloader copies from the VIP chip at boot (yfve,lcdtype = screen size: 4 = 12.3", 5 = 10.25"). Writes nothing, needs no root.

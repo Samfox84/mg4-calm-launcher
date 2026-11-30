@@ -32,6 +32,7 @@ public final class Subsonic {
     public static final class Song {
         public final String id, title, artist, album, albumId, coverArt, suffix;
         public final int duration, track, year;
+        public String localPath;   // calm.149: se valorizzato, è un file locale (chiavetta USB) → si riproduce da qui, niente server
         public Song(String id, String title, String artist, String album, String albumId,
                     String coverArt, String suffix, int duration, int track, int year) {
             this.id = id; this.title = title; this.artist = artist; this.album = album;

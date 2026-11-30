@@ -94,6 +94,11 @@ public final class MusicPlayer {
                 am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
             } catch (Exception ignored) {}
         }
+        if (s.localPath != null && !s.localPath.isEmpty()) {   // calm.149: file locale da chiavetta USB → riproduci diretto, niente cache/server
+            buildPlayer(s.localPath, false, s);
+            Diag.put("musica.player", "USB locale: " + s.title);
+            return;
+        }
         java.io.File local = cache.cached(s.id);
         if (local != null) {
             buildPlayer(local.getAbsolutePath(), false, s);

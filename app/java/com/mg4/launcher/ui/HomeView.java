@@ -3207,7 +3207,7 @@ public final class HomeView extends LinearLayout {
                 directServer = new Subsonic(getContext(), prefs.musicUrl(), prefs.musicUser(), prefs.musicPass());
                 titleTv.setText("Library");
                 if (directServer.loadCache() && directServer.size() > 0) showDirectHome();
-                else message("Your library isn't downloaded yet.\nOpen Settings \u2192 Music server and tap \u201cConnect & sync\u201d.");
+                else showNoLibraryHome();   // calm.149: niente streaming scaricato \u2192 mostra comunque il pulsante USB
                 return;
             }
             message("Loading...");
@@ -3347,6 +3347,7 @@ public final class HomeView extends LinearLayout {
             btns.setPadding(dp(8), dp(6), dp(8), dp(8));
             btns.addView(browseButton(c, "Albums", this::showAlbums));
             btns.addView(browseButton(c, "Playlists", this::showPlaylists));
+            btns.addView(browseButton(c, "Local (USB)", this::showUsbHome));   // calm.149: lettore chiavetta USB (porta USB-C)
             listCol.addView(btns);
             java.util.List<Subsonic.Song> rec = directServer != null ? directServer.recent(20) : new java.util.ArrayList<>();
             if (!rec.isEmpty()) {
@@ -3356,6 +3357,160 @@ public final class HomeView extends LinearLayout {
                 TextView info = Ui.text(c, (directServer != null ? directServer.size() : 0) + " tracks ready \u2013 type to search, or browse albums & playlists.", big ? 19 : 16, t.sub, Ui.REGULAR);
                 info.setPadding(dp(14), dp(16), dp(14), dp(10));
                 listCol.addView(info);
+            }
+        }
+
+        // ---- calm.149: lettore LOCALE da chiavetta USB (porta USB-C del headunit) ----------------------------
+        // Stesso stile del menu streaming: cartelle + brani con "Play all". NON tocca nessun database (né auto né
+        // launcher): legge i file dalla chiavetta e li riproduce dallo stesso MusicPlayer (tasti al volante inclusi).
+        private static boolean isUsbAudio(java.io.File f) {
+            if (f == null || !f.isFile()) return false;
+            String n = f.getName().toLowerCase();
+            return n.endsWith(".mp3") || n.endsWith(".flac") || n.endsWith(".m4a") || n.endsWith(".aac")
+                || n.endsWith(".ogg") || n.endsWith(".opus") || n.endsWith(".wav") || n.endsWith(".wma")
+                || n.endsWith(".mka") || n.endsWith(".3gp") || n.endsWith(".mp4");
+        }
+
+        private java.util.List<java.io.File> usbRoots() {
+            java.util.LinkedHashMap<String, java.io.File> out = new java.util.LinkedHashMap<>();
+            for (String base : new String[]{"/storage", "/mnt/media_rw"}) {   // /storage per primo: è il mount leggibile
+                java.io.File[] vols;
+                try { vols = new java.io.File(base).listFiles(); } catch (Exception e) { vols = null; }
+                if (vols == null) continue;
+                for (java.io.File f : vols) {
+                    String n = f.getName();
+                    if (n.equals("emulated") || n.equals("self") || n.startsWith(".")) continue;   // salta la memoria interna
+                    try { if (!f.isDirectory() || !f.canRead()) continue; } catch (Exception e) { continue; }
+                    if (!out.containsKey(n)) out.put(n, f);   // stessa chiavetta può comparire in entrambi i path
+                }
+            }
+            return new java.util.ArrayList<>(out.values());
+        }
+
+        private void usbInfo(String msg) {
+            Context c = getContext();
+            TextView e = Ui.text(c, msg, big ? 19 : 16, t.sub, Ui.REGULAR);
+            e.setPadding(dp(14), dp(16), dp(14), dp(10));
+            listCol.addView(e);
+        }
+
+        private void addUsbFolderRow(final java.io.File dir, final Runnable open) {
+            Context c = getContext();
+            LinearLayout row = Ui.row(c);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(14), dp(12), dp(14), dp(12));
+            row.setClickable(true);
+            row.setBackground(Ui.pressable(c, 0, dp(12), t));
+            TextView ic = Ui.text(c, "📁", big ? 20 : 17, t.sub, Ui.REGULAR);
+            row.addView(ic, Ui.margins(new LayoutParams(-2, -2), 0, 0, dp(12), 0));
+            row.addView(Ui.oneLine(Ui.text(c, dir.getName(), big ? 19 : 16, t.text, Ui.MEDIUM)), Ui.lpWeight(0, -2, 1));
+            row.setOnClickListener(v -> { Sfx.click(); open.run(); });
+            listCol.addView(row, new LayoutParams(-1, -2));
+        }
+
+        private Subsonic.Song usbSong(java.io.File f, String folder) {
+            String name = f.getName();
+            int dot = name.lastIndexOf('.');
+            String title = dot > 0 ? name.substring(0, dot) : name;
+            String ext = dot > 0 ? name.substring(dot + 1).toLowerCase() : "";
+            Subsonic.Song s = new Subsonic.Song(f.getAbsolutePath(), title, "", folder, "", "", ext, 0, 0, 0);
+            s.localPath = f.getAbsolutePath();
+            return s;
+        }
+
+        private void addUsbSongRow(final java.util.List<Subsonic.Song> list, final int idx) {
+            final Subsonic.Song s = list.get(idx);
+            Context c = getContext();
+            LinearLayout row = Ui.row(c);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10), dp(8), dp(14), dp(8));
+            row.setClickable(true);
+            row.setBackground(Ui.pressable(c, 0, dp(12), t));
+            ImageView thumb = new ImageView(c);
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            thumb.setBackground(Ui.round(t.chip, dp(8)));
+            thumb.setImageResource(R.drawable.ic_music);
+            thumb.setColorFilter(t.sub);
+            thumb.setPadding(dp(8), dp(8), dp(8), dp(8));
+            int ts = tp(big ? 52 : 44);
+            row.addView(thumb, new LayoutParams(ts, ts));
+            LinearLayout tx = Ui.column(c);
+            tx.addView(Ui.oneLine(Ui.text(c, s.title, big ? 22 : 18, t.text, Ui.REGULAR)));
+            String sub = (s.album == null || s.album.isEmpty() ? "USB" : s.album) + (s.suffix == null || s.suffix.isEmpty() ? "" : "  ·  " + s.suffix.toUpperCase());
+            tx.addView(Ui.oneLine(Ui.text(c, sub, big ? 16 : 14, t.sub, Ui.REGULAR)));
+            row.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), dp(14), 0, 0, 0));
+            View dot = new View(c);
+            dot.setBackground(Ui.round(0xFF35C759, dp(5)));   // verde: file locale, suona senza dati
+            dot.setContentDescription("On USB");
+            row.addView(dot, Ui.margins(new LayoutParams(dp(10), dp(10)), dp(10), 0, dp(2), 0));
+            row.setOnClickListener(v -> { Sfx.click(); playUsb(list, idx); });
+            listCol.addView(row, new LayoutParams(-1, -2));
+        }
+
+        private void playUsb(final java.util.List<Subsonic.Song> list, final int idx) {
+            ensurePlayer();
+            directAudio = true;
+            musicPlayer.play(list, idx);
+            close();   // scelto un brano → chiudi il menu
+        }
+
+        // calm.149: libreria streaming non ancora scaricata → schermata minima con comunque il tasto USB
+        private void showNoLibraryHome() {
+            updateNowBar();
+            listCol.removeAllViews();
+            Context c = getContext();
+            LinearLayout btns = Ui.row(c);
+            btns.setPadding(dp(8), dp(6), dp(8), dp(8));
+            btns.addView(browseButton(c, "Local (USB)", this::showUsbHome));
+            listCol.addView(btns);
+            usbInfo("Streaming library isn't downloaded yet — open Settings → Music server and tap “Connect & sync”.\nOr play straight from a USB stick with the button above.");
+        }
+
+        void showUsbHome() {
+            updateNowBar();
+            listCol.removeAllViews();
+            Context c = getContext();
+            listCol.addView(headerRow(c, "Local (USB)", this::showDirectHome));
+            java.util.List<java.io.File> roots = usbRoots();
+            if (roots.isEmpty()) {
+                usbInfo("No USB stick found.\nPlug a stick into the head unit's USB-C port, then reopen this.");
+                return;
+            }
+            if (roots.size() == 1) { usbInto(roots.get(0), roots.get(0).getName(), this::showDirectHome); return; }
+            listCol.addView(sectionLabel(c, "USB DRIVES"));
+            for (final java.io.File r : roots) addUsbFolderRow(r, () -> usbInto(r, r.getName(), this::showUsbHome));
+        }
+
+        private void usbInto(final java.io.File dir, final String title, final Runnable back) {
+            updateNowBar();
+            listCol.removeAllViews();
+            final Context c = getContext();
+            listCol.addView(headerRow(c, title, back));
+            java.io.File[] all = null;
+            try { all = dir.listFiles(); } catch (Exception ignored) {}
+            if (all == null) { usbInfo("Can't read this folder."); return; }
+            final java.util.List<java.io.File> dirs = new java.util.ArrayList<>();
+            final java.util.List<java.io.File> files = new java.util.ArrayList<>();
+            for (java.io.File f : all) {
+                if (f.isDirectory() && !f.isHidden()) dirs.add(f);
+                else if (isUsbAudio(f)) files.add(f);
+            }
+            java.util.Collections.sort(dirs, (x, y) -> x.getName().compareToIgnoreCase(y.getName()));
+            java.util.Collections.sort(files, (x, y) -> x.getName().compareToIgnoreCase(y.getName()));
+            if (dirs.isEmpty() && files.isEmpty()) { usbInfo("(no music or folders here)"); return; }
+            if (!dirs.isEmpty()) {
+                listCol.addView(sectionLabel(c, "FOLDERS"));
+                for (final java.io.File d : dirs) addUsbFolderRow(d, () -> usbInto(d, d.getName(), () -> usbInto(dir, title, back)));
+            }
+            if (!files.isEmpty()) {
+                final java.util.List<Subsonic.Song> songs = new java.util.ArrayList<>();
+                for (java.io.File f : files) songs.add(usbSong(f, dir.getName()));
+                listCol.addView(sectionLabel(c, "TRACKS"));
+                LinearLayout pr = Ui.row(c);
+                pr.setPadding(dp(8), dp(2), dp(8), dp(8));
+                pr.addView(browseButton(c, "▶  Play all", () -> playUsb(songs, 0)));
+                listCol.addView(pr);
+                for (int i = 0; i < songs.size(); i++) addUsbSongRow(songs, i);
             }
         }
 
