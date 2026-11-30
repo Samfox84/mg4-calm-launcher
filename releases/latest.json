@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.147",
-  "apk": "releases/MG4Launcher-1.0.7-calm.147.apk",
+  "version": "1.0.7-calm.148",
+  "apk": "releases/MG4Launcher-1.0.7-calm.148.apk",
   "size": 9119434,
-  "notes": "Reverted the calm.146 big-map theme - the full-screen map is back exactly as it was."
+  "notes": "Diagnostic only: the log now includes a read-only BOARD INFO / SCREEN SIZE section (screen-size value from the head unit). Nothing else changes."
 }
