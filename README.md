@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.153
+- **Display media ripristinato**: tolto l'elenco "Prossimi" che aveva rotto la schermata del brano (copertina, titolo e comandi erano spariti). Il pannello torna com'era. La **riproduzione continua** resta attiva (passa da sola al brano/album successivo) e in alto resta l'**icona CarPlay** tonda accanto a Library.
+
 #### 1.0.7-calm.152
 - **"Prossimi" ora si vede davvero**: prima l'elenco restava incastrato di fianco ai comandi (dentro la riga copertina+comandi, centrata) e veniva tagliato, così non compariva nessun brano. Ora sta **a tutta larghezza sotto i comandi**, con i 3 brani successivi, usando lo spazio dei preferiti radio (che con lo streaming/USB non servono). Il pulsante **CarPlay** in alto usa ora l'**icona play tonda** (bianca, sfondo trasparente) invece dell'icona a griglia.
 
@@ -453,6 +456,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.153
+- **Media display restored**: removed the "Up Next" list that had broken the now-playing screen (artwork, title and controls had disappeared). The panel is back to how it was. **Continuous play** stays on (still rolls to the next track/album), and the round **CarPlay icon** stays in the top row next to Library.
 
 #### 1.0.7-calm.152
 - **Up Next now actually shows**: it was wedged beside the controls (inside the centred artwork+controls row) and getting clipped, so no tracks appeared. It's now **full-width under the controls** with the next 3 tracks, reusing the radio-favourites row (not needed for streaming/USB). The top-row **CarPlay** button now uses the **round play logo** (white, transparent background) instead of the grid icon.

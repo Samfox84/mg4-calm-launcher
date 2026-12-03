@@ -133,7 +133,6 @@ public final class HomeView extends LinearLayout {
     private TextView mTitle, mSub, mMeta, mPos, mDur, artFreq, artUnit, artBand;
     private ImageView artIcon, artLogo;
     private LinearLayout artRadio, progressRow, bandRow, favRow;
-    private LinearLayout upNext;          // calm.150: riquadro "Prossimi" (media/streaming/USB), riempie lo spazio sotto il brano
     private View favScroll;
     private String favSignature = "";
     private Bars.Progress mProgress;
@@ -254,73 +253,6 @@ public final class HomeView extends LinearLayout {
             if (!hasCover) { artIcon.setColorFilter(t.sub, android.graphics.PorterDuff.Mode.SRC_IN); artIcon.setImageResource(R.drawable.ic_music); }
         }
         if (music != null && artCover != null) music.loadCoverInto(artCover, s);   // 1.0.5: copertina anche qui
-        refreshUpNext();   // calm.150: aggiorna l'elenco "Prossimi" sotto i comandi
-    }
-
-    /** calm.150: ricostruisce il riquadro "Prossimi" (3 brani) sotto i comandi, per media/streaming/USB. */
-    private void refreshUpNext() {
-        if (upNext == null) return;
-        Context c = getContext();
-        upNext.removeAllViews();
-        boolean direct = directAudio && musicPlayer != null && musicPlayer.current() != null;
-        boolean on = prefs.continuousPlay();
-        if (!direct) { upNext.setVisibility(GONE); if (favBottom != null) favBottom.setVisibility(VISIBLE); return; }
-        // calm.151: con lo streaming/USB i preferiti radio non servono: liberiamo quella riga per i "Prossimi".
-        if (favBottom != null) favBottom.setVisibility(GONE);
-        java.util.List<Subsonic.Song> next = musicPlayer.upcoming(3);
-        // intestazione: "UP NEXT" a sinistra, stato riproduzione continua a destra
-        LinearLayout head = Ui.row(c);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(Ui.text(c, "UP NEXT", 14, t.sub, Ui.MEDIUM));
-        head.addView(Ui.spacer(c), Ui.lpWeight(0, -2, 1));
-        if (on) {
-            View d = new View(c);
-            d.setBackground(Ui.round(0xFF35C759, dp(4)));
-            head.addView(d, Ui.margins(new LayoutParams(dp(8), dp(8)), 0, 0, dp(7), 0));
-            head.addView(Ui.text(c, "Continuous play", 14, t.sub, Ui.REGULAR));
-        }
-        upNext.addView(head, Ui.margins(new LayoutParams(-1, -2), 0, 0, 0, dp(6)));
-        if (!next.isEmpty()) {
-            int base = musicPlayer.queueIndex();
-            for (int i = 0; i < next.size(); i++) upNext.addView(upNextRow(c, next.get(i), base + 1 + i));
-        } else if (on) {
-            // ultimo brano della coda: niente da elencare, ma la riproduzione continua proseguirà da sola
-            TextView hint = Ui.text(c, "Album ending – the next one rolls on automatically", 15, t.sub, Ui.REGULAR);
-            hint.setPadding(dp(2), dp(4), dp(2), dp(4));
-            upNext.addView(hint, new LayoutParams(-1, -2));
-        } else {
-            TextView hint = Ui.text(c, "Last track", 15, t.sub, Ui.REGULAR);
-            hint.setPadding(dp(2), dp(4), dp(2), dp(4));
-            upNext.addView(hint, new LayoutParams(-1, -2));
-        }
-        upNext.setVisibility(VISIBLE);
-    }
-
-    /** calm.150: una riga di "Prossimi" — copertina piccola + titolo/artista, tocca per saltare a quel brano. */
-    private View upNextRow(Context c, final Subsonic.Song s, final int absoluteIndex) {
-        LinearLayout row = Ui.row(c);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(6), dp(5), dp(8), dp(5));
-        row.setClickable(true);
-        row.setBackground(Ui.pressable(c, 0, dp(10), t));
-        ImageView thumb = new ImageView(c);
-        thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        thumb.setBackground(Ui.round(t.chip, dp(6)));
-        thumb.setImageResource(R.drawable.ic_music);
-        thumb.setColorFilter(t.sub);
-        thumb.setPadding(dp(6), dp(6), dp(6), dp(6));
-        int ts = tp(big ? 40 : 34);
-        boolean hasCover = s.coverArt != null && !s.coverArt.isEmpty();
-        if (hasCover && music != null) { thumb.setPadding(0, 0, 0, 0); thumb.clearColorFilter(); music.loadCoverInto(thumb, s); }
-        row.addView(thumb, new LayoutParams(ts, ts));
-        LinearLayout tx = Ui.column(c);
-        tx.addView(Ui.oneLine(Ui.text(c, s.title, big ? 18 : 16, t.text, Ui.REGULAR)));
-        String sub = s.artist != null && !s.artist.isEmpty() ? s.artist
-                : (s.album != null && !s.album.isEmpty() ? s.album : "");
-        if (!sub.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, sub, big ? 14 : 13, t.sub, Ui.REGULAR)));
-        row.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), dp(10), 0, 0, 0));
-        row.setOnClickListener(v -> { Sfx.click(); if (musicPlayer != null) musicPlayer.playAt(absoluteIndex); });
-        return row;
     }
 
     private void musicTogglePlay() {
@@ -1874,13 +1806,6 @@ public final class HomeView extends LinearLayout {
         favRow.setMinimumHeight(tp(FAV_H));   // 1.0.4: tessere (o l'invito senza preferiti) centrate sulla riga
         hs.addView(favRow);
         favScroll = hs;
-        // calm.150/151: "Prossimi" a tutta larghezza SOTTO i comandi (prima era incastrato di fianco, dentro la riga
-        // copertina+comandi centrata, e veniva tagliato: non si vedeva nessun brano). Qui, in colonna, ha il suo spazio.
-        // Si mostra solo con lo streaming/USB diretto (vedi refreshUpNext); con la radio resta nascosto.
-        upNext = Ui.column(c);
-        upNext.setVisibility(GONE);
-        left.addView(upNext, Ui.margins(new LayoutParams(-1, -2), 0, dp(8), 0, 0));
-
         // 1.0.4 (punto E2): riga in basso alta FAV_H, sempre presente: a sinistra c'è Mappa/Media (sopra, in
         // sovrimpressione), poi i preferiti della radio. Con le altre sorgenti resta solo Mappa/Media.
         FrameLayout bottom = new FrameLayout(c);
@@ -2355,10 +2280,6 @@ public final class HomeView extends LinearLayout {
         host.setNowPlaying(npForMap);
         // 1.0.5: con lo streaming diretto la copertina la gestisce applyDirectToPanel() in fondo; qui NON la tocchiamo,
         // altrimenti la copertina appariva un attimo e poi tornava l'onda.
-        if (!direct) {   // calm.150/151: "Prossimi" solo con streaming/USB diretto; fuori di lì torna la riga preferiti
-            if (upNext != null) upNext.setVisibility(GONE);
-            if (favBottom != null) favBottom.setVisibility(VISIBLE);
-        }
         if (!direct) {
             boolean logo = radio && m.logo != null;
             artLogo.setVisibility(logo ? VISIBLE : GONE);
