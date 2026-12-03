@@ -334,6 +334,7 @@ public final class HomeView extends LinearLayout {
         if (fwd) musicCtl.getTransportControls().skipToNext(); else musicCtl.getTransportControls().skipToPrevious();
     }
     private static final int LIBRARY = -100;   // sorgente "Library" (non e' una sorgente dell'auto)
+    private static final int CARPLAY_TAB = -200;   // calm.151: icona CarPlay nella riga sorgenti (con mappa a sfondo)
     /** 1.0.5: riquadro auto mostrato (altrimenti widget a scelta nel pannello sinistro). */
     private final boolean carShown;
 
@@ -1292,7 +1293,10 @@ public final class HomeView extends LinearLayout {
         f.addView(tabs, tl);
         tabsBox = tabs;
         // calm.115: opzione per nascondere i pulsanti Mappa/Media/CarPlay (il CarPlay via cavo ha la sua icona in barra)
-        if (prefs.hideSwitchTabs()) tabs.setVisibility(GONE);
+        // calm.151: con la mappa a sfondo questi pulsanti coprivano l'elenco "Prossimi": li togliamo del tutto.
+        // Il Media non serve (il pannello resta sempre visibile sopra la mappa) e il CarPlay diventa un'icona
+        // nella riga sorgenti, accanto a Library (vedi showSources).
+        if (prefs.hideSwitchTabs() || bgMap) tabs.setVisibility(GONE);
         // i preferiti partono subito dopo Mappa/Media (solo a sinistra; con mappa a sfondo le schede sono a destra)
         tabs.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {
             if (favBottom == null || bgMap || r - l == or - ol) return;
@@ -1351,7 +1355,9 @@ public final class HomeView extends LinearLayout {
         // La mappa resta visibile anche sotto il Media (fa da sfondo vivo); sotto CarPlay invece si spegne.
         // calm.132: se i pulsanti Mappa/Media/CarPlay sono nascosti, la riga sorgenti (Radio/Library) deve restare
         // sempre accessibile — quindi teniamo il pannello Media (dov'è) anche fuori dalla scheda Media (mai sotto CarPlay).
-        boolean keepMediaForSources = prefs.hideSwitchTabs() && which != TAB_PHONE;
+        // calm.151: con la mappa a sfondo il pulsante Media non c'è più, quindi il pannello media (brano + "Prossimi")
+        // resta sempre visibile sopra la mappa — anche quando la navigazione passa a TAB_MAP — tranne durante CarPlay.
+        boolean keepMediaForSources = (prefs.hideSwitchTabs() || bgMap) && which != TAB_PHONE;
         showPanel(mapPanel, !bgMap && (which == TAB_MAP || which == TAB_MEDIA));
         showPanel(mediaPanel, which == TAB_MEDIA || keepMediaForSources);
         showPanel(phonePanel, which == TAB_PHONE);
@@ -1989,6 +1995,23 @@ public final class HomeView extends LinearLayout {
             lib.setContentDescription("Music library");
             lib.setOnClickListener(v -> openMusic());
             srcRow.addView(lib, Ui.margins(Ui.lp(-2, -1), dp(8), 0, 0, 0));
+            // calm.151: con la mappa a sfondo, il CarPlay sta qui come icona (accanto a Library), non più come pulsante
+            // "CarPlay" che copriva l'elenco "Prossimi". Apre CarPlay (DiPlay) senza cambiare pannello.
+            if (bgMap) {
+                TextView cp = Ui.text(c, "", ts(19.5f), t.text, Ui.MEDIUM);
+                cp.setGravity(Gravity.CENTER);
+                cp.setPadding(tp(18), 0, tp(18), 0);
+                cp.setClickable(true);
+                cp.setTag(CARPLAY_TAB);
+                cp.setContentDescription("CarPlay");
+                cp.setBackground(sourceBg());
+                android.graphics.drawable.Drawable d = getContext().getDrawable(R.drawable.ic_projection).mutate();
+                d.setTint(t.text);
+                d.setBounds(0, 0, tp(26), tp(26));
+                cp.setCompoundDrawables(d, null, null, null);
+                cp.setOnClickListener(v -> { Sfx.play(Sfx.S.OPEN); openCarPlay(); });
+                srcRow.addView(cp, Ui.margins(Ui.lp(-2, -1), dp(8), 0, 0, 0));
+            }
         }
         int shown = SystemClock.uptimeMillis() < pendingSourceUntil ? pendingSource : m.source;
         styleSources(shown);
@@ -2056,6 +2079,7 @@ public final class HomeView extends LinearLayout {
         for (int i = 0; i < srcRow.getChildCount(); i++) {
             TextView b = (TextView) srcRow.getChildAt(i);
             int src = (Integer) b.getTag();
+            if (src == CARPLAY_TAB) continue;   // calm.151: l'icona CarPlay non è una sorgente: niente restyle/evidenziazione
             boolean on = src == selected;
             // 1.0.4: ogni pulsante ha il suo fondo (chip) e un bordo leggero (track); quello scelto resta pieno come prima
             b.setBackground(on ? Ui.round(t.text, dp(14)) : sourceBg());

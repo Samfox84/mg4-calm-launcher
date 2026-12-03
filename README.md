@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.151
+- **Pannello media più pulito (mappa a sfondo)**: tolti i pulsanti **Media** e **CarPlay** che coprivano l'elenco **Prossimi**. Il pannello media (brano + Prossimi) ora resta sempre visibile sopra la mappa, e il CarPlay è diventato una piccola **icona** nella riga in alto, accanto a **Library** (apre CarPlay come prima, senza cambiare schermata).
+
 #### 1.0.7-calm.150
 - **"Prossimi" sotto i comandi + riproduzione continua**: nel pannello media/streaming/USB, sotto i tasti di riproduzione, compare l'elenco **Prossimi** (3 brani): tocca un brano per saltarci direttamente. Nuova **riproduzione continua** (attiva di default, interruttore in Impostazioni → Musica): finito un album o un elenco, prosegue da solo con il successivo invece di ricominciare da capo. Vale sia per lo streaming (album seguente in ordine alfabetico) sia per la chiavetta USB (cartella sorella seguente con musica). La radio resta invariata.
 
@@ -447,6 +450,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.151
+- **Cleaner media panel (map background)**: removed the **Media** and **CarPlay** buttons that were covering the **Up Next** list. The media panel (track + Up Next) now stays visible over the map, and CarPlay is now a small **icon** in the top row, next to **Library** (opens CarPlay as before, without switching screens).
 
 #### 1.0.7-calm.150
 - **"Up Next" under the controls + continuous play**: in the media/streaming/USB panel, below the playback buttons, there's now an **Up Next** list (3 tracks) — tap one to jump straight to it. New **continuous play** (on by default, toggle in Settings → Music): when an album or playlist ends it rolls on to the next one instead of starting over. Works for streaming (next album alphabetically) and for the USB stick (next sibling folder with music). Radio is unchanged.
