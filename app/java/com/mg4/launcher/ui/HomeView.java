@@ -264,7 +264,9 @@ public final class HomeView extends LinearLayout {
         upNext.removeAllViews();
         boolean direct = directAudio && musicPlayer != null && musicPlayer.current() != null;
         boolean on = prefs.continuousPlay();
-        if (!direct) { upNext.setVisibility(GONE); return; }
+        if (!direct) { upNext.setVisibility(GONE); if (favBottom != null) favBottom.setVisibility(VISIBLE); return; }
+        // calm.151: con lo streaming/USB i preferiti radio non servono: liberiamo quella riga per i "Prossimi".
+        if (favBottom != null) favBottom.setVisibility(GONE);
         java.util.List<Subsonic.Song> next = musicPlayer.upcoming(3);
         // intestazione: "UP NEXT" a sinistra, stato riproduzione continua a destra
         LinearLayout head = Ui.row(c);
@@ -1863,11 +1865,6 @@ public final class HomeView extends LinearLayout {
         bandBox.addView(bandRow, Ui.lp(-2, tp(BAND_H)));
         info.addView(ctr, Ui.margins(new LayoutParams(-1, -2), 0, dp(20), 0, 0));
 
-        // calm.150: "Prossimi" — riempie lo spazio sotto i comandi, solo per media/streaming/USB (non radio).
-        upNext = Ui.column(c);
-        upNext.setVisibility(GONE);
-        info.addView(upNext, Ui.margins(new LayoutParams(-1, -2), 0, dp(18), 0, 0));
-
         // preferiti radio con i loghi (FM e DAB)
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
@@ -1877,6 +1874,13 @@ public final class HomeView extends LinearLayout {
         favRow.setMinimumHeight(tp(FAV_H));   // 1.0.4: tessere (o l'invito senza preferiti) centrate sulla riga
         hs.addView(favRow);
         favScroll = hs;
+        // calm.150/151: "Prossimi" a tutta larghezza SOTTO i comandi (prima era incastrato di fianco, dentro la riga
+        // copertina+comandi centrata, e veniva tagliato: non si vedeva nessun brano). Qui, in colonna, ha il suo spazio.
+        // Si mostra solo con lo streaming/USB diretto (vedi refreshUpNext); con la radio resta nascosto.
+        upNext = Ui.column(c);
+        upNext.setVisibility(GONE);
+        left.addView(upNext, Ui.margins(new LayoutParams(-1, -2), 0, dp(8), 0, 0));
+
         // 1.0.4 (punto E2): riga in basso alta FAV_H, sempre presente: a sinistra c'è Mappa/Media (sopra, in
         // sovrimpressione), poi i preferiti della radio. Con le altre sorgenti resta solo Mappa/Media.
         FrameLayout bottom = new FrameLayout(c);
@@ -2005,9 +2009,9 @@ public final class HomeView extends LinearLayout {
                 cp.setTag(CARPLAY_TAB);
                 cp.setContentDescription("CarPlay");
                 cp.setBackground(sourceBg());
-                android.graphics.drawable.Drawable d = getContext().getDrawable(R.drawable.ic_projection).mutate();
+                android.graphics.drawable.Drawable d = getContext().getDrawable(R.drawable.ic_carplay).mutate();
                 d.setTint(t.text);
-                d.setBounds(0, 0, tp(26), tp(26));
+                d.setBounds(0, 0, tp(28), tp(28));
                 cp.setCompoundDrawables(d, null, null, null);
                 cp.setOnClickListener(v -> { Sfx.play(Sfx.S.OPEN); openCarPlay(); });
                 srcRow.addView(cp, Ui.margins(Ui.lp(-2, -1), dp(8), 0, 0, 0));
@@ -2351,7 +2355,10 @@ public final class HomeView extends LinearLayout {
         host.setNowPlaying(npForMap);
         // 1.0.5: con lo streaming diretto la copertina la gestisce applyDirectToPanel() in fondo; qui NON la tocchiamo,
         // altrimenti la copertina appariva un attimo e poi tornava l'onda.
-        if (upNext != null && !direct) upNext.setVisibility(GONE);   // calm.150: "Prossimi" solo per lo streaming/USB diretto
+        if (!direct) {   // calm.150/151: "Prossimi" solo con streaming/USB diretto; fuori di lì torna la riga preferiti
+            if (upNext != null) upNext.setVisibility(GONE);
+            if (favBottom != null) favBottom.setVisibility(VISIBLE);
+        }
         if (!direct) {
             boolean logo = radio && m.logo != null;
             artLogo.setVisibility(logo ? VISIBLE : GONE);
