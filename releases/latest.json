@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.155",
-  "apk": "releases/MG4Launcher-1.0.7-calm.155.apk",
-  "size": 9131801,
-  "notes": "Anti-freeze watchdog: if the screen locks up it saves the cause and restarts itself instead of needing a hard reboot; repeated freezes/crashes fall back to the MG home. Plus USB port status in diagnostics."
+  "version": "1.0.7-calm.156",
+  "apk": "releases/MG4Launcher-1.0.7-calm.156.apk",
+  "size": 9201645,
+  "notes": "Sports Mode: a full-screen F1 steering-wheel display with virtual gear, power/regen, real tyre PSI, session bests and F1 radio sounds. Swipe from the left edge or tap SPORT to open."
 }
