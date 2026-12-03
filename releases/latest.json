@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.154",
-  "apk": "releases/MG4Launcher-1.0.7-calm.154.apk",
+  "version": "1.0.7-calm.155",
+  "apk": "releases/MG4Launcher-1.0.7-calm.155.apk",
   "size": 9131801,
-  "notes": "Fixes a screen freeze: continuous play used to fetch the next album over the network on the UI thread when a list ended, locking the screen. That lookup now runs in the background."
+  "notes": "Anti-freeze watchdog: if the screen locks up it saves the cause and restarts itself instead of needing a hard reboot; repeated freezes/crashes fall back to the MG home. Plus USB port status in diagnostics."
 }
