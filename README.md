@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.154
+- **Correzione blocco schermo**: la riproduzione continua, a fine album/elenco, cercava il brano successivo con una chiamata di rete sul thread dell'interfaccia. Sul 4G dell'auto questo poteva bloccare lo schermo (si impuntava e si freezava, serviva il riavvio forzato). Ora quella ricerca avviene in sottofondo: lo schermo resta reattivo.
+
 #### 1.0.7-calm.153
 - **Display media ripristinato**: tolto l'elenco "Prossimi" che aveva rotto la schermata del brano (copertina, titolo e comandi erano spariti). Il pannello torna com'era. La **riproduzione continua** resta attiva (passa da sola al brano/album successivo) e in alto resta l'**icona CarPlay** tonda accanto a Library.
 
@@ -456,6 +459,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.154
+- **Fix for screen freeze**: when continuous play reached the end of an album/list, it fetched the next tracks with a network call on the UI thread. Over the car's 4G this could lock the screen (jitter then freeze, needing a hard reboot). That lookup now runs in the background, so the screen stays responsive.
 
 #### 1.0.7-calm.153
 - **Media display restored**: removed the "Up Next" list that had broken the now-playing screen (artwork, title and controls had disappeared). The panel is back to how it was. **Continuous play** stays on (still rolls to the next track/album), and the round **CarPlay icon** stays in the top row next to Library.

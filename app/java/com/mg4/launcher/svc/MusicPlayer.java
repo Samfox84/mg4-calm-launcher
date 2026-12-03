@@ -219,19 +219,37 @@ public final class MusicPlayer {
     public void next() {
         if (queue.isEmpty()) return;
         if (index >= queue.size() - 1) {
-            // calm.150: fine della coda. Con riproduzione continua, carico il prossimo album/elenco e proseguo.
+            // calm.154: fine della coda. Con riproduzione continua carico il prossimo album/elenco.
+            // IMPORTANTE (correzione blocco schermo): continuation.next() può fare RETE (Subsonic) o I/O (USB).
+            // Prima girava sul thread UI (next() arriva da onCompletion via ui.post) → la chiamata di rete sul
+            // 4G dell'auto bloccava l'interfaccia: lo schermo si impuntava e si bloccava (ANR). Ora la faccio
+            // in un thread di sfondo e torno sull'UI solo per cambiare coda e far partire il brano.
             if (continuous && continuation != null) {
-                List<Subsonic.Song> more = null;
-                try { more = continuation.next(queue.get(queue.size() - 1)); }
-                catch (Exception e) { Diag.put("musica.player", "continua: errore " + e); }
-                if (more != null && !more.isEmpty()) {
-                    queue.clear(); queue.addAll(more); index = 0;
-                    Diag.put("musica.player", "continua: nuovo album/elenco (" + queue.size() + " brani)");
-                    startCurrent();
-                    return;
-                }
+                final Continuation cont = continuation;
+                final Subsonic.Song last = queue.get(queue.size() - 1);
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        List<Subsonic.Song> more = null;
+                        try { more = cont.next(last); }
+                        catch (Exception e) { Diag.put("musica.player", "continua: errore " + e); }
+                        final List<Subsonic.Song> result = more;
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                if (result != null && !result.isEmpty()) {
+                                    queue.clear(); queue.addAll(result); index = 0;
+                                    Diag.put("musica.player", "continua: nuovo album/elenco (" + queue.size() + " brani)");
+                                } else {
+                                    index = 0;   // niente seguito: riparte dall'inizio della coda attuale
+                                    Diag.put("musica.player", "continua: nessun seguito, riparto dalla coda");
+                                }
+                                startCurrent();
+                            }
+                        });
+                    }
+                }, "mg4-continua").start();
+                return;   // l'avanzamento avviene nel post UI qui sopra, fuori dal thread
             }
-            index = 0;   // niente seguito (o continua disattivata): riparte dall'inizio, come prima
+            index = 0;   // continua disattivata: riparte dall'inizio, come prima
         } else {
             index++;
         }
