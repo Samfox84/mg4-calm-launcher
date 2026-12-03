@@ -625,6 +625,9 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, "Resume last source on start",
                 "Off by default: the launcher starts silent. Turn on to auto-resume whatever was last playing (radio, Bluetooth...) when the car powers on.",
                 toggle(c, prefs.resumeMedia(), on -> prefs.setResumeMedia(on)), false));
+        card.addView(row(c, "Continuous play",
+                "When an album or playlist ends, roll on to the next one instead of repeating",
+                toggle(c, prefs.continuousPlay(), on -> prefs.setContinuousPlay(on)), false));
         card.addView(choice(c, "Re-sync music library", false, v -> {
             HomeView.forceLibResync = true;
             host.closeSettings();

@@ -25,6 +25,11 @@ public final class MusicPlayer {
         void onChanged(Subsonic.Song current, boolean playing);
     }
 
+    /** calm.150: quando la coda finisce, fornisce i brani del prossimo album/elenco da far partire in automatico. */
+    public interface Continuation {
+        java.util.List<Subsonic.Song> next(Subsonic.Song lastPlayed);
+    }
+
     private final Context app;
     private final Subsonic server;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -40,6 +45,8 @@ public final class MusicPlayer {
     private boolean currentIsStream;        // calm.122: il brano in corso è in streaming diretto (non da file locale)?
     private String fallbackTriedId;         // calm.122: id del brano per cui ho già provato il ripiego scarica-e-riproduci
     private Listener listener;
+    private Continuation continuation;      // calm.150: seguito automatico a fine album/elenco
+    private boolean continuous = true;      // calm.150: riproduzione continua (passa al prossimo) — attiva di default
 
     private final AudioManager.OnAudioFocusChangeListener focus = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int change) {
@@ -57,9 +64,24 @@ public final class MusicPlayer {
     }
 
     public void setListener(Listener l) { this.listener = l; }
+    public void setContinuation(Continuation c) { this.continuation = c; }           // calm.150
+    public void setContinuous(boolean on) { this.continuous = on; }                   // calm.150
 
     public Subsonic.Song current() { return (index >= 0 && index < queue.size()) ? queue.get(index) : null; }
     public boolean isPlaying() { return playing; }
+    public int queueIndex() { return index; }                                        // calm.150: per "Prossimi"
+
+    /** calm.150: i prossimi n brani in coda (per il riquadro "Prossimi"). */
+    public java.util.List<Subsonic.Song> upcoming(int n) {
+        java.util.List<Subsonic.Song> out = new ArrayList<>();
+        for (int i = index + 1; i < queue.size() && out.size() < n; i++) out.add(queue.get(i));
+        return out;
+    }
+
+    /** calm.150: salta direttamente a un brano della coda (da un tocco su "Prossimi"). */
+    public void playAt(int absoluteIndex) {
+        if (absoluteIndex >= 0 && absoluteIndex < queue.size()) { index = absoluteIndex; startCurrent(); }
+    }
 
     private void ensureSession() {
         if (session != null) return;
@@ -196,7 +218,23 @@ public final class MusicPlayer {
 
     public void next() {
         if (queue.isEmpty()) return;
-        index = (index + 1) % queue.size();
+        if (index >= queue.size() - 1) {
+            // calm.150: fine della coda. Con riproduzione continua, carico il prossimo album/elenco e proseguo.
+            if (continuous && continuation != null) {
+                List<Subsonic.Song> more = null;
+                try { more = continuation.next(queue.get(queue.size() - 1)); }
+                catch (Exception e) { Diag.put("musica.player", "continua: errore " + e); }
+                if (more != null && !more.isEmpty()) {
+                    queue.clear(); queue.addAll(more); index = 0;
+                    Diag.put("musica.player", "continua: nuovo album/elenco (" + queue.size() + " brani)");
+                    startCurrent();
+                    return;
+                }
+            }
+            index = 0;   // niente seguito (o continua disattivata): riparte dall'inizio, come prima
+        } else {
+            index++;
+        }
         Diag.put("musica.player", "avanti: brano " + (index + 1) + "/" + queue.size());
         startCurrent();
     }

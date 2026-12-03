@@ -79,6 +79,10 @@ public final class Prefs {
     public boolean joystickMedia() { return sp.getBoolean("joystickMedia", true); }
     public void setJoystickMedia(boolean v) { sp.edit().putBoolean("joystickMedia", v).apply(); }
 
+    // calm.150: riproduzione continua — a fine album/elenco passa al prossimo. Attiva di default.
+    public boolean continuousPlay() { return sp.getBoolean("continuousPlay", true); }
+    public void setContinuousPlay(boolean v) { sp.edit().putBoolean("continuousPlay", v).apply(); }
+
     // 1.0.5: controllo aggiornamenti DiPlay — spento di default.
     public boolean diplayUpdateCheck() { return sp.getBoolean("diplayUpdateCheck", true); }
     public void setDiplayUpdateCheck(boolean v) { sp.edit().putBoolean("diplayUpdateCheck", v).apply(); }

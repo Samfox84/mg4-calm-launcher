@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.150
+- **"Prossimi" sotto i comandi + riproduzione continua**: nel pannello media/streaming/USB, sotto i tasti di riproduzione, compare l'elenco **Prossimi** (3 brani): tocca un brano per saltarci direttamente. Nuova **riproduzione continua** (attiva di default, interruttore in Impostazioni → Musica): finito un album o un elenco, prosegue da solo con il successivo invece di ricominciare da capo. Vale sia per lo streaming (album seguente in ordine alfabetico) sia per la chiavetta USB (cartella sorella seguente con musica). La radio resta invariata.
+
 #### 1.0.7-calm.149
 - **Lettore USB locale nella Libreria**: nel menu Libreria, accanto ad Albums e Playlists, c'è ora **Local (USB)**. Sfoglia la chiavetta inserita nella porta USB-C del headunit (cartelle e brani) con "Play all", esattamente come lo streaming. I file NON vengono aggiunti a nessun database (né dell'auto né del launcher): si leggono e si riproducono dal lettore del launcher, tasti al volante compresi. Funziona anche se la libreria in streaming non è ancora scaricata. Formati: mp3, flac, m4a, aac, ogg, opus, wav, wma, mka.
 
@@ -444,6 +447,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.150
+- **"Up Next" under the controls + continuous play**: in the media/streaming/USB panel, below the playback buttons, there's now an **Up Next** list (3 tracks) — tap one to jump straight to it. New **continuous play** (on by default, toggle in Settings → Music): when an album or playlist ends it rolls on to the next one instead of starting over. Works for streaming (next album alphabetically) and for the USB stick (next sibling folder with music). Radio is unchanged.
 
 #### 1.0.7-calm.149
 - **Local USB player in the Library**: the Library menu now has **Local (USB)** next to Albums and Playlists. It browses the stick in the head unit's USB-C port (folders and tracks) with a "Play all", exactly like streaming. Files are NOT added to any database (car or launcher) — they're read and played by the launcher's own player, steering-wheel buttons included. Works even if the streaming library isn't downloaded. Formats: mp3, flac, m4a, aac, ogg, opus, wav, wma, mka.
