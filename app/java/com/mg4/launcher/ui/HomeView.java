@@ -77,6 +77,10 @@ public final class HomeView extends LinearLayout {
     private View limitBtn, currentBtn, startBtn, unlockBtn, reserveBtn;
     private TextView limitVal, currentVal, startLabel, startVal, unlockVal, reserveVal;
     private VehicleClient.State lastVehicle = new VehicleClient.State();
+    // calm.156: modalità Sport (display F1 in WebView)
+    private SportsView sports;
+    private boolean sportChipAdded;
+    private float sweepDownX, sweepDownY; private long sweepDownT;
     private Bars.Progress battery;
     private CarView car;
     private ChargeAnimView chargeAnim;
@@ -914,6 +918,7 @@ public final class HomeView extends LinearLayout {
             return;
         }
         lastVehicle = s;
+        if (sports != null && sports.isActive()) sports.onVehicle(s);   // calm.156: alimenta la modalità Sport
         int plug = VehicleClient.plugMode(s);
         if (plug != 0 && lastPlugMode == 0) Sfx.play(Sfx.S.DONE);   // cavo appena collegato: suono di conferma
         lastPlugMode = plug;
@@ -4266,6 +4271,7 @@ public final class HomeView extends LinearLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (!sportChipAdded) { sportChipAdded = true; try { addSportChip(); } catch (Throwable ignored) {} }   // calm.156
         startGlow();
         startIdleWatch();
         com.mg4.launcher.svc.WheelKeys.setAction((code, down, lp) -> {
@@ -4349,7 +4355,58 @@ public final class HomeView extends LinearLayout {
             if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) { standbyShown = false; invalidate(); }
             return true;   // il tocco che sveglia non arriva ai pulsanti sotto
         }
+        // calm.156: scorri dal bordo SINISTRO verso destra → apri la modalità Sport (pagina a sinistra della mappa)
+        switch (e.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN:
+                sweepDownX = e.getX(); sweepDownY = e.getY(); sweepDownT = android.os.SystemClock.uptimeMillis();
+                break;
+            case android.view.MotionEvent.ACTION_UP:
+                if (sweepDownX >= 0 && sweepDownX < dp(32)
+                        && (e.getX() - sweepDownX) > dp(90)
+                        && Math.abs(e.getY() - sweepDownY) < dp(70)
+                        && (android.os.SystemClock.uptimeMillis() - sweepDownT) < 700
+                        && (sports == null || !sports.isActive())) {
+                    sweepDownX = -1;
+                    openSports();
+                    return true;
+                }
+                break;
+        }
         return super.dispatchTouchEvent(e);
+    }
+
+    // calm.156: apre il display Sport (creato alla prima apertura). Suono + animazione gestiti in SportsView.
+    private void openSports() {
+        try {
+            if (sports == null) {
+                sports = new SportsView(getContext());
+                sports.setOnClose(this::closeSports);
+                host.overlay().addView(sports, new FrameLayout.LayoutParams(-1, -1));
+            }
+            sports.onVehicle(lastVehicle);
+            sports.activate();
+            Sfx.play(Sfx.S.OPEN);
+        } catch (Throwable ex) {
+            com.mg4.launcher.svc.Diag.put("sport", "apertura errore " + ex);
+        }
+    }
+
+    private void closeSports() {
+        if (sports != null) sports.deactivate();
+    }
+
+    // calm.156: piccolo tasto "SPORT" (in sovrimpressione, in basso a sinistra) come apertura garantita oltre allo swipe.
+    private void addSportChip() {
+        Context c = getContext();
+        TextView chip = Ui.text(c, "SPORT", 13, t.text, Ui.MEDIUM);
+        chip.setPadding(dp(14), dp(7), dp(14), dp(7));
+        chip.setBackground(Ui.round(0x66000000, dp(16)));
+        chip.setClickable(true);
+        chip.setOnClickListener(v -> openSports());
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2);
+        lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.START;
+        lp.leftMargin = dp(16); lp.bottomMargin = dp(16);
+        host.overlay().addView(chip, lp);
     }
 
     @Override

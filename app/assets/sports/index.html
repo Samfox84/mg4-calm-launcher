@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Sport</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; background:#0a0a0b; overflow:hidden;
+    font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#f2f2f2;
+    -webkit-user-select:none; user-select:none; }
+  .screen { width:100vw; height:100vh; display:flex; flex-direction:column;
+    padding:2.6vh 2.4vw; gap:2.2vh; }
+
+  /* top power bar */
+  .power { display:flex; align-items:center; gap:1.4vw; padding-left:5vh; }
+  .power .lbl { font-size:1.8vh; color:#9aa0a8; letter-spacing:.14em; min-width:7vw; }
+  .power .kw { font-size:2.6vh; font-weight:700; color:#35e0ff; min-width:9vw; text-align:right; }
+  .segbar { flex:1; display:flex; gap:.5vw; height:2.6vh; }
+  .seg { flex:1; border-radius:3px; background:#15181d; }
+  .seg.on { background:#35e0ff; }
+
+  /* main three columns between the two side bars */
+  .main { flex:1; display:flex; align-items:stretch; gap:1.6vw; min-height:0; }
+  .side { width:2.6vw; display:flex; flex-direction:column; align-items:center; gap:.8vh; }
+  .track { flex:1; width:100%; background:#15181d; border-radius:5px; position:relative; overflow:hidden; }
+  .fill { position:absolute; left:0; right:0; bottom:0; border-radius:5px; transition:height .25s ease; }
+  .side .cap { font-size:1.7vh; font-weight:700; letter-spacing:.06em; }
+
+  .col { display:flex; flex-direction:column; min-width:0; }
+  .left { flex:1; align-items:flex-start; justify-content:flex-start; gap:1.2vh; }
+  .right { flex:1; align-items:flex-end; justify-content:flex-start; gap:.9vh; text-align:right; }
+  .center { flex:1.5; align-items:center; justify-content:center; }
+
+  .ttime { font-size:6.2vh; font-weight:700; line-height:1; letter-spacing:.01em; }
+  .sector { width:60%; height:.7vh; background:#f2f2f2; border-radius:2px; margin-top:.4vh; }
+  .stat { font-size:2.5vh; color:#9aa0a8; }
+
+  .delta { font-size:5.4vh; font-weight:700; line-height:1; color:#7CFC8A; }
+  .speed { font-size:4.4vh; font-weight:700; line-height:1; }
+  .speed .u { font-size:2vh; color:#9aa0a8; font-weight:400; margin-left:.3vw; }
+
+  .best { margin-top:1.4vh; width:min(22vw,320px); }
+  .best h4 { font-size:1.9vh; font-weight:500; color:#f58b01; letter-spacing:.12em; text-align:left;
+    border-bottom:1px solid #2a2e34; padding-bottom:.5vh; margin-bottom:.4vh; }
+  .best .row { display:flex; justify-content:space-between; align-items:baseline; padding:.45vh 0; }
+  .best .row .k { font-size:2.3vh; color:#9aa0a8; }
+  .best .row .v { font-size:2.3vh; font-weight:700; }
+
+  .shift { width:48%; height:.9vh; border-radius:2px; }
+  .shift.top { background:#c0392b; }
+  .shift.bot { background:#8e2d22; }
+  .shift.lit { animation:shiftpulse .35s infinite alternate; }
+  @keyframes shiftpulse { from{opacity:1} to{opacity:.35} }
+  .gear { font-size:34vh; font-weight:800; line-height:.82; letter-spacing:-.02em; }
+  .gear.change { animation:gflash .25s ease; }
+  @keyframes gflash { 0%{transform:scale(1.14);color:#35e0ff} 100%{transform:scale(1);color:#f2f2f2} }
+
+  .tyres { margin-top:1.2vh; display:grid; grid-template-columns:auto auto auto; grid-auto-rows:auto;
+    align-items:center; justify-items:center; column-gap:1.1vw; row-gap:.4vh; }
+  .tyres .psi { font-size:2.5vh; font-weight:700; }
+  #psiFL{grid-column:1;grid-row:1} #psiFR{grid-column:3;grid-row:1}
+  #psiRL{grid-column:1;grid-row:2} #psiRR{grid-column:3;grid-row:2}
+  .carico { grid-column:2; grid-row:1 / span 2; width:2.2vw; height:5.4vh; border:2px solid #5a6069; border-radius:5px; position:relative; }
+  .carico span { position:absolute; width:.7vw; height:1.6vh; background:#5a6069; border-radius:2px; }
+  .carico .tl{top:.4vh;left:-.95vw}.carico .tr2{top:.4vh;right:-.95vw}.carico .bl{bottom:.4vh;left:-.95vw}.carico .br{bottom:.4vh;right:-.95vw}
+  .tyres .cap { grid-column:1 / span 3; grid-row:3; font-size:1.7vh; color:#9aa0a8; letter-spacing:.1em; margin-top:.3vh; }
+
+  .xclose { position:absolute; top:1.6vh; left:1.2vw; width:5vh; height:5vh; border-radius:50%;
+    background:#15181d; color:#9aa0a8; font-size:3vh; line-height:5vh; text-align:center; z-index:10; cursor:pointer; }
+  .flash { animation:screenflash .6s ease; }
+  @keyframes screenflash { 0%{filter:brightness(2.4)} 100%{filter:brightness(1)} }
+</style>
+</head>
+<body>
+<div class="xclose" id="xclose" role="button" aria-label="Close">×</div>
+<div class="screen" id="screen">
+  <div class="power">
+    <span class="lbl">POWER</span>
+    <div class="segbar" id="segbar"></div>
+    <span class="kw" id="kw">0 kW</span>
+  </div>
+  <div class="main">
+    <div class="side">
+      <div class="track"><div class="fill" id="drsfill" style="height:0%;background:#c9a227"></div></div>
+      <span class="cap" style="color:#c9a227">DRS</span>
+    </div>
+    <div class="col left">
+      <div class="ttime" id="ttime">00:00:00</div>
+      <div class="sector"></div>
+      <div class="stat" id="eff">— mi/kWh</div>
+      <div class="stat" id="trip">0.0 km · trip</div>
+    </div>
+    <div class="col center">
+      <div class="shift top" id="shiftTop"></div>
+      <div class="gear" id="gear">N</div>
+      <div class="shift bot" id="shiftBot"></div>
+      <div class="tyres">
+        <span class="psi" id="psiFL">—</span>
+        <div class="carico"><span class="tl"></span><span class="tr2"></span><span class="bl"></span><span class="br"></span></div>
+        <span class="psi" id="psiFR">—</span>
+        <span class="psi" id="psiRL">—</span>
+        <span class="psi" id="psiRR">—</span>
+        <span class="cap">TYRE PSI</span>
+      </div>
+    </div>
+    <div class="col right">
+      <div class="delta" id="delta">—</div>
+      <div class="speed"><span id="speed">0</span><span class="u">km/h</span></div>
+      <div class="best">
+        <h4>SESSION BEST</h4>
+        <div class="row"><span class="k">0–60</span><span class="v" id="b060">—</span></div>
+        <div class="row"><span class="k">0–100</span><span class="v" id="b0100">—</span></div>
+        <div class="row"><span class="k">TOP</span><span class="v" id="btop">—</span></div>
+        <div class="row"><span class="k">G-MAX</span><span class="v" id="bg">—</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="track"><div class="fill" id="regfill" style="height:0%;background:#37d06a"></div></div>
+      <span class="cap" style="color:#37d06a">REG</span>
+    </div>
+  </div>
+</div>
+<audio id="sfxActivate" src="activate.mp3" preload="auto"></audio>
+<audio id="sfxBox" src="boxbox.mp3" preload="auto"></audio>
+<script>
+  var SEG = 18, lastGear = null, boxPlayed = false;
+  (function(){ var sb=document.getElementById('segbar'), i;
+    for(i=0;i<SEG;i++){ var d=document.createElement('div'); d.className='seg'; sb.appendChild(d); } })();
+  function setSeg(pct){ var segs=document.querySelectorAll('#segbar .seg'), n=Math.round(pct/100*SEG), i;
+    for(i=0;i<segs.length;i++){ segs[i].className = 'seg' + (i<n ? ' on':''); } }
+  function txt(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+  // Called by the launcher ~5x/sec with a JSON string of live values.
+  window.sportsUpdate = function(json){
+    try{
+      var d = (typeof json==='string') ? JSON.parse(json) : json;
+      if('gear' in d){ var g=String(d.gear);
+        if(g!==lastGear){ var ge=document.getElementById('gear'); ge.textContent=g;
+          ge.classList.remove('change'); void ge.offsetWidth; ge.classList.add('change'); lastGear=g; } }
+      if('speed' in d) txt('speed', Math.round(d.speed));
+      if('kw' in d){ txt('kw', Math.round(d.kw)+' kW'); }
+      if('powerPct' in d){ setSeg(d.powerPct);
+        var hot = d.powerPct>80; document.getElementById('shiftTop').classList.toggle('lit',hot);
+        document.getElementById('shiftBot').classList.toggle('lit',hot); }
+      if('regPct' in d) document.getElementById('regfill').style.height = Math.max(0,Math.min(100,d.regPct))+'%';
+      if('drsPct' in d) document.getElementById('drsfill').style.height = Math.max(0,Math.min(100,d.drsPct))+'%';
+      if('delta' in d){ var de=document.getElementById('delta'); de.textContent=d.delta;
+        de.style.color = (String(d.delta).charAt(0)==='+') ? '#ff6b6b' : '#7CFC8A'; }
+      if('ttime' in d) txt('ttime', d.ttime);
+      if('eff' in d) txt('eff', d.eff);
+      if('trip' in d) txt('trip', d.trip);
+      if('psi' in d && d.psi){ txt('psiFL',d.psi[0]); txt('psiFR',d.psi[1]); txt('psiRL',d.psi[2]); txt('psiRR',d.psi[3]); }
+      if('best' in d && d.best){ txt('b060',d.best[0]); txt('b0100',d.best[1]); txt('btop',d.best[2]); txt('bg',d.best[3]); }
+      if('battery' in d){
+        if(d.battery<=20 && !boxPlayed){ boxPlayed=true; try{ document.getElementById('sfxBox').play(); }catch(e){} }
+        if(d.battery>22) boxPlayed=false;
+      }
+    }catch(e){}
+  };
+  document.getElementById('xclose').addEventListener('click', function(){
+    try{ if(window.AndroidSports && AndroidSports.close) AndroidSports.close(); }catch(e){}
+  });
+  window.sportsActivate = function(){
+    var s=document.getElementById('screen'); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
+    try{ document.getElementById('sfxActivate').play(); }catch(e){}
+  };
+</script>
+</body>
+</html>

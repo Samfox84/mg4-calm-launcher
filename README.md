@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.156
+- **Modalità Sport (display stile volante F1)**: nuova schermata a tutto schermo in stile McLaren con marcia **virtuale** (calcolata dalla velocità, fasce in mph), barra potenza, rigenerazione, **PSI gomme reali**, batteria (DRS), delta e **record di sessione** (0–60, 0–100, top, g-max). Si apre scorrendo dal bordo sinistro o col tasto "SPORT" in basso a sinistra; si chiude con la ✕. Suono radio F1 all'apertura e "box box" quando la batteria scende al 20%. Potenza e rigenerazione sono **stimate dall'accelerazione** (l'auto non espone i kW istantanei); le temperature motore non sono disponibili e non vengono mostrate. Grafica verificata al render 1920×720.
+
 #### 1.0.7-calm.155
 - **Sentinella anti-blocco**: se lo schermo si impunta (thread interfaccia fermo oltre 8 s), il launcher salva la traccia del blocco (per capire la causa) e si riavvia da solo — niente più riavvio forzato dell'auto. Se i blocchi/crash si ripetono (3 in 3 minuti) torna in automatico la home MG, come già succede per i crash. Funziona anche se il blocco è di rete: la traccia va su disco e viene inviata appena c'è connessione.
 - **Stato porte USB in diagnostica**: il launcher riporta cosa vede sulle USB (dispositivi, modo host/OTG) al collegamento/scollegamento, per capire perché la USB-C non legge le chiavette né carica.
@@ -463,6 +466,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.156
+- **Sports Mode (F1 steering-wheel display)**: new full-screen McLaren-style screen with a **virtual gear** (from speed, mph bands), power bar, regen, **real tyre PSI**, battery (DRS), delta and **session bests** (0–60, 0–100, top, g-max). Open by swiping from the left edge or the "SPORT" button (bottom-left); close with the ✕. F1 radio sound on open, "box box" when battery drops to 20%. Power and regen are **estimated from acceleration** (the car doesn't expose instantaneous kW); motor temps aren't available so they're not shown. Layout verified at a 1920×720 render.
 
 #### 1.0.7-calm.155
 - **Anti-freeze watchdog**: if the screen locks up (UI thread stuck >8s), the launcher saves the freeze trace (to find the cause) and restarts itself — no more forced car reboot. If freezes/crashes repeat (3 in 3 minutes) the stock MG home returns automatically, same as it already does for crashes. Works even when the freeze is network-related: the trace is written to disk and sent once there's a connection.
