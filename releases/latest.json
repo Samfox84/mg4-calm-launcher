@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.151",
-  "apk": "releases/MG4Launcher-1.0.7-calm.151.apk",
-  "size": 9123530,
-  "notes": "Local USB player in the Library; an Up Next list with continuous play that rolls on to the next album or folder; and a cleaner media panel over the map, with CarPlay moved to a top-row icon next to Library."
+  "version": "1.0.7-calm.153",
+  "apk": "releases/MG4Launcher-1.0.7-calm.153.apk",
+  "size": 9127705,
+  "notes": "Media display restored (the Up Next list that broke the now-playing screen is removed). Continuous play stays on, and the round CarPlay icon stays in the top row."
 }
