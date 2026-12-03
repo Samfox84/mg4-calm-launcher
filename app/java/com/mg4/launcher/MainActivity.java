@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.hardware.usb.UsbManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
@@ -183,6 +184,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.HomeLock.apply(getApplicationContext(), "avvio launcher");
         }, "mg4-home").start();
         com.mg4.launcher.svc.CrashGuard.install(this);
+        com.mg4.launcher.svc.FreezeWatchdog.start(this);   // calm.155: sentinella anti-blocco (riavvia da solo se lo schermo si impunta)
+        new Thread(() -> com.mg4.launcher.svc.UsbStatus.report(this), "mg4-usb-stato").start();   // calm.155: stato porte USB in diagnostica
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
         root.postDelayed(() -> com.mg4.launcher.svc.CrashGuard.reset(getApplicationContext()), 10 * 60_000L);
@@ -210,6 +213,14 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         IntentFilter sf = new IntentFilter(Intent.ACTION_SCREEN_ON);
         sf.addAction(Intent.ACTION_SCREEN_OFF);
         registerReceiver(screenOn, sf);
+        // calm.155: aggiorna lo stato USB quando si collega/scollega qualcosa o cambia l'alimentazione (per la porta USB-C)
+        IntentFilter uf = new IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+        uf.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
+        uf.addAction(UsbManager.ACTION_USB_ACCESSORY_ATTACHED);
+        uf.addAction(UsbManager.ACTION_USB_ACCESSORY_DETACHED);
+        uf.addAction(Intent.ACTION_POWER_CONNECTED);
+        uf.addAction(Intent.ACTION_POWER_DISCONNECTED);
+        registerReceiver(usbReport, uf);
         com.mg4.launcher.svc.RetroReturn.setMedia(media);
         // ripresa della sorgente solo se il launcher parte con l'auto (non dopo un aggiornamento o un riavvio a metà viaggio)
         if (android.os.SystemClock.elapsedRealtime() < 4 * 60_000L) media.onPowerOn("avvio del launcher all'accensione");
@@ -226,6 +237,17 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     /** Risveglio dello schermo = accensione dell'auto: sorgente audio, aggiornamenti e avvisi importanti. */
     private long screenOffAt = -1;
+
+    // calm.155: ricalcola lo stato USB (porte A/C) al collegamento/scollegamento o al cambio alimentazione
+    private final BroadcastReceiver usbReport = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            String a = i == null ? "" : i.getAction();
+            new Thread(() -> {
+                com.mg4.launcher.svc.Diag.put("usb.evento", a);
+                com.mg4.launcher.svc.UsbStatus.report(c);
+            }, "mg4-usb-evento").start();
+        }
+    };
 
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
         @Override
@@ -975,6 +997,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
         try {
             unregisterReceiver(screenOn);
+        } catch (Exception ignored) {
+        }
+        try {
+            unregisterReceiver(usbReport);
         } catch (Exception ignored) {
         }
         com.mg4.launcher.svc.DayNight.get(this).stop();

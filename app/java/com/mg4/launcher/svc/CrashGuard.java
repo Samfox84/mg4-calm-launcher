@@ -45,6 +45,39 @@ public final class CrashGuard {
         }
     }
 
+    /**
+     * calm.155 — un BLOCCO schermo rilevato dalla sentinella {@link FreezeWatchdog} conta come un crash nel
+     * salvavita: condivide lo stesso budget (3 in 3 minuti → torna la home MG). Così blocchi e crash insieme
+     * non possono lasciare lo schermo senza home.
+     */
+    public static synchronized void noteFreeze(Context c) {
+        try {
+            SharedPreferences s = sp(c.getApplicationContext());
+            long now = System.currentTimeMillis(), up = android.os.SystemClock.elapsedRealtime();
+            StringBuilder keep = new StringBuilder();
+            int n = 1;
+            for (String x : s.getString("crash", "").split(",")) {
+                try {
+                    long v = Long.parseLong(x);
+                    if (up - v < WINDOW_MS && v <= up) {
+                        keep.append(v).append(',');
+                        n++;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            keep.append(up);
+            SharedPreferences.Editor ed = s.edit().putString("crash", keep.toString());
+            if (n >= LIMIT) {
+                ed.putBoolean("scattato", true).putLong("scattatoAlle", now).commit();
+                HomeLock.release(c.getApplicationContext(), "salvavita: " + n + " blocchi/crash in 3 minuti");
+            } else {
+                ed.commit();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Da chiamare all'avvio del processo (attività, servizio di accessibilità, receiver). */
     public static synchronized void install(Context c) {
         if (installed) return;

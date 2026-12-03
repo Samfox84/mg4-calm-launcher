@@ -310,6 +310,10 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.155
+- **Sentinella anti-blocco**: se lo schermo si impunta (thread interfaccia fermo oltre 8 s), il launcher salva la traccia del blocco (per capire la causa) e si riavvia da solo — niente più riavvio forzato dell'auto. Se i blocchi/crash si ripetono (3 in 3 minuti) torna in automatico la home MG, come già succede per i crash. Funziona anche se il blocco è di rete: la traccia va su disco e viene inviata appena c'è connessione.
+- **Stato porte USB in diagnostica**: il launcher riporta cosa vede sulle USB (dispositivi, modo host/OTG) al collegamento/scollegamento, per capire perché la USB-C non legge le chiavette né carica.
+
 #### 1.0.7-calm.154
 - **Correzione blocco schermo**: la riproduzione continua, a fine album/elenco, cercava il brano successivo con una chiamata di rete sul thread dell'interfaccia. Sul 4G dell'auto questo poteva bloccare lo schermo (si impuntava e si freezava, serviva il riavvio forzato). Ora quella ricerca avviene in sottofondo: lo schermo resta reattivo.
 
@@ -459,6 +463,10 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.155
+- **Anti-freeze watchdog**: if the screen locks up (UI thread stuck >8s), the launcher saves the freeze trace (to find the cause) and restarts itself — no more forced car reboot. If freezes/crashes repeat (3 in 3 minutes) the stock MG home returns automatically, same as it already does for crashes. Works even when the freeze is network-related: the trace is written to disk and sent once there's a connection.
+- **USB port status in diagnostics**: the launcher reports what it sees on USB (devices, host/OTG mode) on plug/unplug, to help work out why the USB-C port won't read sticks or charge.
 
 #### 1.0.7-calm.154
 - **Fix for screen freeze**: when continuous play reached the end of an album/list, it fetched the next tracks with a network call on the UI thread. Over the car's 4G this could lock the screen (jitter then freeze, needing a hard reboot). That lookup now runs in the background, so the screen stays responsive.
