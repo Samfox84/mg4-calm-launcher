@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7-calm.148",
-  "apk": "releases/MG4Launcher-1.0.7-calm.148.apk",
-  "size": 9119434,
-  "notes": "Diagnostic only: the log now includes a read-only BOARD INFO / SCREEN SIZE section (screen-size value from the head unit). Nothing else changes."
+  "version": "1.0.7-calm.151",
+  "apk": "releases/MG4Launcher-1.0.7-calm.151.apk",
+  "size": 9123530,
+  "notes": "Local USB player in the Library; an Up Next list with continuous play that rolls on to the next album or folder; and a cleaner media panel over the map, with CarPlay moved to a top-row icon next to Library."
 }
