@@ -310,6 +310,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 1.0.7-calm.157
+- **Sonda USB (diagnostica)**: trova sul dispositivo chi comanda il modo USB host/OTG — elenca le app di sistema con le relative schermate, le proprietà sys.usb.* e i nodi del controller USB — per ricavare il percorso ESATTO per switchare la USB-C a Host su questa auto, senza tirare a indovinare. Sola lettura.
+
 #### 1.0.7-calm.156
 - **Modalità Sport (display stile volante F1)**: nuova schermata a tutto schermo in stile McLaren con marcia **virtuale** (calcolata dalla velocità, fasce in mph), barra potenza, rigenerazione, **PSI gomme reali**, batteria (DRS), delta e **record di sessione** (0–60, 0–100, top, g-max). Si apre scorrendo dal bordo sinistro o col tasto "SPORT" in basso a sinistra; si chiude con la ✕. Suono radio F1 all'apertura e "box box" quando la batteria scende al 20%. Potenza e rigenerazione sono **stimate dall'accelerazione** (l'auto non espone i kW istantanei); le temperature motore non sono disponibili e non vengono mostrate. Grafica verificata al render 1920×720.
 
@@ -466,6 +469,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 #### 1.0.6-calm.108
 - **Siri via Bluetooth (test)**: nuovo pulsante in Impostazioni (Avvio e app) che avvia Siri sull'iPhone tramite il Bluetooth hands-free dell'auto, così Siri usa il microfono dell'AUTO invece di quello (muto) del CarPlay wireless.
+
+#### 1.0.7-calm.157
+- **USB probe (diagnostics)**: finds, on the device itself, what controls USB host/OTG mode — lists the system apps and their screens, the sys.usb.* properties and the USB controller nodes — so the exact way to switch the USB-C port to Host on this car can be worked out instead of guessing. Read-only.
 
 #### 1.0.7-calm.156
 - **Sports Mode (F1 steering-wheel display)**: new full-screen McLaren-style screen with a **virtual gear** (from speed, mph bands), power bar, regen, **real tyre PSI**, battery (DRS), delta and **session bests** (0–60, 0–100, top, g-max). Open by swiping from the left edge or the "SPORT" button (bottom-left); close with the ✕. F1 radio sound on open, "box box" when battery drops to 20%. Power and regen are **estimated from acceleration** (the car doesn't expose instantaneous kW); motor temps aren't available so they're not shown. Layout verified at a 1920×720 render.
